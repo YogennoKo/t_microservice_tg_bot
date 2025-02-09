@@ -2,6 +2,8 @@ app:
   telegram-token: ${TELEGRAM_TOKEN} # env variable
 
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: Bot
   liquibase:
@@ -10,6 +12,11 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  data:
+    redis:
+      port: 6379
+      host: localhost
+
 
 server:
   port: 8080
