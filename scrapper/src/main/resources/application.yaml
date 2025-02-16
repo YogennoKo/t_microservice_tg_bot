@@ -7,6 +7,8 @@ app:
 spring:
   application:
     name: Scrapper
+  config:
+    import: optional:file:.env[.properties]
   liquibase:
     enabled: false
   jpa:
@@ -15,7 +17,7 @@ spring:
     open-in-view: false
 
 server:
-  port: 8081
+  port: ${SCRAPPER_PORT}
 
 springdoc:
   swagger-ui:

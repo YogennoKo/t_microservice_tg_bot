@@ -2,10 +2,10 @@ app:
   telegram-token: ${TELEGRAM_TOKEN} # env variable
 
 spring:
-  config:
-    import: optional:file:.env[.properties]
   application:
     name: Bot
+  config:
+    import: optional:file:.env[.properties]
   liquibase:
     enabled: false
   jpa:
@@ -19,7 +19,7 @@ spring:
 
 
 server:
-  port: 8080
+  port: ${BOT_PORT}
 
 springdoc:
   swagger-ui:

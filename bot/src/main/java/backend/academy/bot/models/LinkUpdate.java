@@ -1,0 +1,14 @@
+package backend.academy.bot.models;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import java.util.List;
+
+@AllArgsConstructor
+@Getter
+public class LinkUpdate {
+    final private Long id;
+    final private String url;
+    final private String description;
+    final private List<Long> tgChatIds;
+}

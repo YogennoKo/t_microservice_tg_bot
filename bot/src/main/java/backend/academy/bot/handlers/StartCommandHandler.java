@@ -1,16 +1,17 @@
 package backend.academy.bot.handlers;
 
+import backend.academy.bot.models.ECommands;
 import org.springframework.stereotype.Component;
 
 @Component
-public class UntrackHandler implements IHandler {
+public class StartCommandHandler implements ICommandHandler {
     @Override
     public String handleCommand(Long chatId) {
-        return "Untrack";
+        return "Hi";
     }
 
     @Override
     public ECommands getCommand() {
-        return ECommands.UNTRACK;
+        return ECommands.START;
     }
 }
