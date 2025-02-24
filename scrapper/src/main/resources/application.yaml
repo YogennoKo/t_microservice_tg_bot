@@ -16,6 +16,16 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+
+
+
+logging:
+  structured:
+    format:
+      console: ecs
+  file:
+    name: logs/scraper.log
+
 server:
   port: ${SCRAPPER_PORT}
 

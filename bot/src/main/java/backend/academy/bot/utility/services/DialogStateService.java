@@ -1,4 +1,4 @@
-package backend.academy.bot.services;
+package backend.academy.bot.utility.services;
 
 import backend.academy.bot.models.AddLinkRequest;
 import backend.academy.bot.models.EDialogState;

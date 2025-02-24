@@ -1,47 +1,51 @@
 package backend.academy.scrapper.repositories;
 
+import backend.academy.scrapper.clients.GitHubClient;
 import backend.academy.scrapper.models.Link;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import static com.fasterxml.jackson.databind.type.LogicalType.Collection;
 
 @Repository
 public class InMemoryLinkRepository implements ILinkRepository {
-    private final Map<Long, List<Link>> linksByChat = new ConcurrentHashMap<>();
+    private static final Logger LOGGER = LoggerFactory.getLogger(InMemoryLinkRepository.class);
+    private final Map<Long, Link> links = new HashMap<>();
+    private final Map<String, Long> urlToId = new HashMap<>();
+    private long nextId = 1;
 
-    @Override
-    public void addLink(Long chatId, Link link) {
-        linksByChat.computeIfAbsent(chatId, k -> new ArrayList<>()).add(link);
+    public Link addLink(String url) {
+        if (urlToId.containsKey(url)) {
+            return links.get(urlToId.get(url));
+        }
+        Link link = new Link(nextId++, url, Instant.now());
+        links.put(link.getId(), link);
+        urlToId.put(url, link.getId());
+        LOGGER.info("Added link {}", link.getUrl());
+        return link;
     }
 
-    @Override
-    public void removeLink(Long chatId, String url) {
-        linksByChat.computeIfPresent(chatId, (k, links) -> {
-            links.removeIf(link -> link.getUrl().equals(url));
-            return links.isEmpty() ? null : links;
-        });
-    }
-
-    @Override
-    public List<Link> getLinks(Long chatId) {
-        return linksByChat.getOrDefault(chatId, Collections.emptyList());
-    }
-
-    @Override
     public List<Link> getAllLinks() {
-        return linksByChat.values().stream().flatMap(List::stream).collect(Collectors.toList());
+        LOGGER.info("Getting all links");
+        return List.copyOf(links.values());
     }
 
-    @Override
-    public void updateLastChecked(String url, Instant lastChecked) {
-        linksByChat.values().forEach(links -> links.stream()
-                .filter(link -> link.getUrl().equals(url))
-                .forEach(link -> link.setLastChecked(lastChecked)));
+    public Optional<Link> getLink(Long id) {
+        LOGGER.info("Getting link by id {}", id);
+        return Optional.ofNullable(links.get(id));
+    }
+
+    public Optional<Long> getLinkIdByUrl(String url) {
+        LOGGER.info("Getting link id by url {}", url);
+        return Optional.ofNullable(urlToId.get(url));
+    }
+
+    public void updateLastChecked(Long id, Instant now) {
+        LOGGER.info("Updating last checked for link {}", id);
+        links.get(id).setLastChecked(now);
     }
 }

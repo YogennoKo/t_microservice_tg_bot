@@ -5,14 +5,22 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.client.RestClient;
 import reactor.core.publisher.Mono;
 
 @Service
 public class GitHubClient implements IClients {
-    private final WebClient webClient = WebClient.create("https://api.github.com");
+
+    private final RestClient restClient;
     private static final Pattern GITHUB_PATTERN = Pattern.compile("https://github.com/([^/]+)/([^/]+)");
+    private static final Logger LOGGER = LoggerFactory.getLogger(GitHubClient.class);
+
+    public GitHubClient(RestClient.Builder restClientBuilder) {
+        this.restClient = restClientBuilder.baseUrl("https://api.github.com").build();
+    }
 
     @Override
     public Mono<Instant> getLastUpdated(String url) {
@@ -23,11 +31,21 @@ public class GitHubClient implements IClients {
         String owner = matcher.group(1);
         String repo = matcher.group(2);
 
-        return webClient.get()
-            .uri("/repos/{owner}/{repo}", owner, repo)
-            .retrieve()
-            .bodyToMono(GitHubRepoResponse.class)
-            .map(response -> Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getPublished_at())));
+        LOGGER.info("Fetching data from GitHub API for {}/{}", owner, repo);
+
+        return Mono.fromCallable(() ->
+                restClient.get()
+                    .uri("/repos/{owner}/{repo}", owner, repo)
+                    .retrieve()
+                    .body(GitHubRepoResponse.class)
+            )
+            .doOnNext(response -> LOGGER.info("GitHub API response received for {}/{}", owner, repo))
+            .filter(response -> response.getUpdated_at() != null)
+            .map(response -> Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())))
+            .onErrorResume(e -> {
+                LOGGER.error("Error fetching GitHub data for {}/{}", owner, repo, e);
+                return Mono.empty();
+            });
     }
 
     @Override

@@ -5,19 +5,21 @@ import backend.academy.bot.handlers.TrackCommandHandler;
 import backend.academy.bot.handlers.UntrackCommandHandler;
 import backend.academy.bot.models.ECommands;
 import backend.academy.bot.models.EDialogState;
-import backend.academy.bot.services.DialogStateService;
+import backend.academy.bot.utility.services.DialogStateService;
+import backend.academy.bot.utility.services.ChatMessageService;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Update;
-import com.pengrad.telegrambot.request.SendMessage;
 import com.pengrad.telegrambot.request.SetMyCommands;
-import com.pengrad.telegrambot.response.SendResponse;
 import jakarta.annotation.PostConstruct;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,12 +28,16 @@ public class TelegramBotService {
     private final TelegramBot bot;
     private final Map<ECommands, ICommandHandler> commandHandlers = new HashMap<>();
     private final DialogStateService dialogStateService;
+    private final ExecutorService executorService;
+    private final ChatMessageService messageService;
 
     private final static String UNKNOWN_COMMAND = "Неизвестная команда, используйте /help для получения списка команд";
 
-    public TelegramBotService(TelegramBot bot, DialogStateService dialogStateService) {
+    public TelegramBotService(TelegramBot bot, DialogStateService dialogStateService, ChatMessageService messageService) {
         this.bot = bot;
         this.dialogStateService = dialogStateService;
+        this.messageService = messageService;
+        this.executorService = Executors.newFixedThreadPool(10);
     }
 
     public void registerHandler(ECommands command, ICommandHandler handler) {
@@ -48,20 +54,22 @@ public class TelegramBotService {
     @PostConstruct
     public void init() {
         registerBotCommands(bot);
-        bot.setUpdatesListener(this::processUpdates);
+        bot.setUpdatesListener(updates -> {
+            CompletableFuture.runAsync(() -> processUpdates(updates), executorService);
+            return UpdatesListener.CONFIRMED_UPDATES_ALL;
+        });
     }
 
-    private int processUpdates(List<Update> updates) {
+    private void processUpdates(List<Update> updates) {
         for (Update update : updates) {
             if (update.message() != null && update.message().text() != null) {
                 long chatId = update.message().chat().id();
                 String messageText = update.message().text();
 
-                String response = processCommand(chatId, messageText);
-                sendMessage(chatId, response);
+                CompletableFuture.supplyAsync(() -> processCommand(chatId, messageText), executorService)
+                        .thenAccept(response -> messageService.sendMessage(chatId, response));
             }
         }
-        return UpdatesListener.CONFIRMED_UPDATES_ALL;
     }
 
     private String processCommand(Long chatId, String messageText) {
@@ -95,13 +103,6 @@ public class TelegramBotService {
             TrackCommandHandler trackHandler = (TrackCommandHandler) commandHandlers.get(ECommands.TRACK);
             trackHandler.setCurrentMessage(messageText);
             return trackHandler.handleCommand(chatId);
-        }
-    }
-
-    private void sendMessage(Long chatId, String text) {
-        SendResponse response = bot.execute(new SendMessage(chatId, text));
-        if (!response.isOk()) {
-            System.err.println("Ошибка отправки сообщения: " + response.description());
         }
     }
 

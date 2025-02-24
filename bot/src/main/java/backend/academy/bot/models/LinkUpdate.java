@@ -11,4 +11,10 @@ public class LinkUpdate {
     final private String url;
     final private String description;
     final private List<Long> tgChatIds;
+
+    @Override
+    public String toString() {
+        return "Ссылка " + url + " обновлена!\n" +
+                "Описание: " + description;
+    }
 }

@@ -16,8 +16,18 @@ spring:
     redis:
       port: 6379
       host: localhost
+  web:
+    cors:
+      allowed-origin-patterns: "*"
+      allowed-methods: "*"
 
 
+logging:
+    structured:
+      format:
+        console: ecs
+    file:
+      name: logs/bot.log
 server:
   port: ${BOT_PORT}
 

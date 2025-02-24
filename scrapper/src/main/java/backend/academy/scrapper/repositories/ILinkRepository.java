@@ -2,20 +2,19 @@ package backend.academy.scrapper.repositories;
 
 import backend.academy.scrapper.models.Link;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public interface ILinkRepository {
 
-    void addLink(Long chatId, Link link);
-
-    void removeLink(Long chatId, String url);
-
-    List<Link> getLinks(Long chatId);
+    Link addLink(String url);
 
     List<Link> getAllLinks();
 
-    void updateLastChecked(String url, Instant lastChecked);
+    Optional<Link> getLink(Long id);
+
+    Optional<Long> getLinkIdByUrl(String url);
+
+    void updateLastChecked(Long id, Instant now);
 
 }

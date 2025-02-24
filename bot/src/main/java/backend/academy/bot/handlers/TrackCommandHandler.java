@@ -2,7 +2,7 @@ package backend.academy.bot.handlers;
 
 import backend.academy.bot.models.ECommands;
 import backend.academy.bot.models.EDialogState;
-import backend.academy.bot.services.DialogStateService;
+import backend.academy.bot.utility.services.DialogStateService;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
