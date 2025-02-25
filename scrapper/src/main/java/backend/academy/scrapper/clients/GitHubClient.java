@@ -1,6 +1,7 @@
 package backend.academy.scrapper.clients;
 
 import backend.academy.scrapper.models.GitHubRepoResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
@@ -8,18 +9,18 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 @Service
 public class GitHubClient implements IClients {
 
-    private final RestClient restClient;
+    private final WebClient webClient;
     private static final Pattern GITHUB_PATTERN = Pattern.compile("https://github.com/([^/]+)/([^/]+)");
     private static final Logger LOGGER = LoggerFactory.getLogger(GitHubClient.class);
 
-    public GitHubClient(RestClient.Builder restClientBuilder) {
-        this.restClient = restClientBuilder.baseUrl("https://api.github.com").build();
+    public GitHubClient(WebClient.Builder webClientBuilder) {
+        this.webClient = webClientBuilder.baseUrl("https://api.github.com").build();
     }
 
     @Override
@@ -33,19 +34,25 @@ public class GitHubClient implements IClients {
 
         LOGGER.info("Fetching data from GitHub API for {}/{}", owner, repo);
 
-        return Mono.fromCallable(() ->
-                restClient.get()
-                    .uri("/repos/{owner}/{repo}", owner, repo)
-                    .retrieve()
-                    .body(GitHubRepoResponse.class)
-            )
-            .doOnNext(response -> LOGGER.info("GitHub API response received for {}/{}", owner, repo))
-            .filter(response -> response.getUpdated_at() != null)
-            .map(response -> Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())))
-            .onErrorResume(e -> {
-                LOGGER.error("Error fetching GitHub data for {}/{}", owner, repo, e);
-                return Mono.empty();
+        return webClient.get()
+            .uri("/repos/{owner}/{repo}", owner, repo)
+            .retrieve()
+            .bodyToMono(String.class) // Получаем JSON как строку
+            .doOnNext(json -> LOGGER.info("GitHub API response: {}", json))
+            .flatMap(json -> {
+                try {
+                    GitHubRepoResponse response = new ObjectMapper().readValue(json, GitHubRepoResponse.class);
+                    if (response.getUpdated_at() == null) {
+                        LOGGER.error("GitHub API response has null published_at for {}/{}: {}", owner, repo, json);
+                        return Mono.empty();
+                    }
+                    return Mono.just(Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())));
+                } catch (Exception e) {
+                    LOGGER.error("Error parsing GitHub API response: {}", json, e);
+                    return Mono.empty();
+                }
             });
+
     }
 
     @Override

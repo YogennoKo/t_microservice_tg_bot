@@ -8,14 +8,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component("IDLE_TRACKED")
-public class IDLETrackStateHandler implements ITrackStateHandler {
+public class IDLEStateHandler implements IStateHandler {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(IDLETrackStateHandler.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(IDLEStateHandler.class);
 
     private final DialogStateService dialogStateService;
 
     @Autowired
-    public IDLETrackStateHandler(DialogStateService dialogStateService) {
+    public IDLEStateHandler(DialogStateService dialogStateService) {
         this.dialogStateService = dialogStateService;
     }
 

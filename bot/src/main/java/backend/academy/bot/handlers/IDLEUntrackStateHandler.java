@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component("IDLE_UNTRACKED")
-public class IDLEUntrackStateHandler implements IUntrackStateHandler {
+public class IDLEUntrackStateHandler implements IStateHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(IDLEUntrackStateHandler.class);
 

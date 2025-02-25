@@ -9,13 +9,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component("AWAITING_LINK")
-public class AwaitingLinkTrackStateHandler implements ITrackStateHandler {
+public class AwaitingLinkStateHandler implements IStateHandler {
 
     private final DialogStateService dialogStateService;
-    private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingLinkTrackStateHandler.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingLinkStateHandler.class);
 
     @Autowired
-    public AwaitingLinkTrackStateHandler(DialogStateService dialogStateService) {
+    public AwaitingLinkStateHandler(DialogStateService dialogStateService) {
         this.dialogStateService = dialogStateService;
     }
 

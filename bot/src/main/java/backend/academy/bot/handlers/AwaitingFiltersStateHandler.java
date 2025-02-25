@@ -11,14 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component("AWAITING_FILTERS")
-public class AwaitingFiltersTrackStateHandler implements ITrackStateHandler {
-    private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingFiltersTrackStateHandler.class);
+public class AwaitingFiltersStateHandler implements IStateHandler {
+    private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingFiltersStateHandler.class);
 
     private final DialogStateService dialogStateService;
     private final BotService botService;
 
     @Autowired
-    public AwaitingFiltersTrackStateHandler(DialogStateService dialogStateService, BotService botService) {
+    public AwaitingFiltersStateHandler(DialogStateService dialogStateService, BotService botService) {
         this.dialogStateService = dialogStateService;
         this.botService = botService;
     }

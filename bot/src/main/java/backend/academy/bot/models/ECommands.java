@@ -5,12 +5,12 @@ import lombok.Getter;
 
 @Getter
 public enum ECommands {
-    START("/start", "Start using the bot"),
-    HELP("/help", "Get info about commands and how to use them"),
-    LIST("/list", "List all tracked links"),
-    TRACK("/track", "Track a new link"),
-    UNTRACK("/untrack", "Untrack a link"),
-    CANCEL("/cancel", "Cancel current command and you will be able to start a new one");
+    START("/start", "Начать работу с ботом"),
+    HELP("/help", "Руководство по использованию бота"),
+    LIST("/list", "Показать список отслеживаемых ссылок"),
+    TRACK("/track", "Отслеживать ссылку"),
+    UNTRACK("/untrack", "Прекратить отслеживание ссылки"),
+    CANCEL("/cancel", "Отменить текущее действие"),;
 
     private final String command;
     private final String description;

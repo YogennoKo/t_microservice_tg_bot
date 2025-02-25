@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 public class TrackCommandHandler implements ICommandHandler {
 
     private final DialogStateService dialogStateService;
-    private final Map<String, ITrackStateHandler> stateHandlers;
+    private final Map<String, IStateHandler> stateHandlers;
 
 
     @Getter
@@ -22,7 +22,7 @@ public class TrackCommandHandler implements ICommandHandler {
 
     @Autowired
     public TrackCommandHandler(DialogStateService dialogStateService,
-                               Map<String, ITrackStateHandler> stateHandlers) {
+                               Map<String, IStateHandler> stateHandlers) {
         this.dialogStateService = dialogStateService;
         this.stateHandlers = stateHandlers;
     }
@@ -30,7 +30,7 @@ public class TrackCommandHandler implements ICommandHandler {
     @Override
     public String handleCommand(Long chatId) {
         EDialogState state = dialogStateService.getState(chatId);
-        ITrackStateHandler stateHandler = stateHandlers.get(state.name());
+        IStateHandler stateHandler = stateHandlers.get(state.name());
         return stateHandler.handleState(chatId, state, currentMessage);
     }
 

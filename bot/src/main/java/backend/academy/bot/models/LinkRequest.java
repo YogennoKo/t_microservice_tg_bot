@@ -1,5 +1,8 @@
 package backend.academy.bot.models;
 
+import lombok.Getter;
+
+@Getter
 public abstract class LinkRequest {
     private final String link;
 
@@ -7,8 +10,5 @@ public abstract class LinkRequest {
         this.link = link;
     }
 
-    public String getLink() {
-        return link;
-    }
 }
 

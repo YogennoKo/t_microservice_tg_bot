@@ -1,5 +1,6 @@
 app:
   telegram-token: ${TELEGRAM_TOKEN} # env variable
+  scrapper-url: ${SCRAPPER_URL}
 
 spring:
   application:
@@ -16,10 +17,6 @@ spring:
     redis:
       port: 6379
       host: localhost
-  web:
-    cors:
-      allowed-origin-patterns: "*"
-      allowed-methods: "*"
 
 
 logging:

@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component("AWAITING_UNTRACKED_LINK")
-public class AwaitingLinkUntrackStateHandler implements IUntrackStateHandler {
+public class AwaitingLinkUntrackStateHandler implements IStateHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingLinkUntrackStateHandler.class);
 

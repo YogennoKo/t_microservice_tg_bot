@@ -11,4 +11,11 @@ public class LinkResponse {
     final private String url;
     final private List<String> tags;
     final private List<String> filters;
+
+    @Override
+    public String toString() {
+        return "Ссылка: " + url + "; " +
+                "Теги: " + tags + "; " +
+                "Фильтры: " + filters;
+    }
 }

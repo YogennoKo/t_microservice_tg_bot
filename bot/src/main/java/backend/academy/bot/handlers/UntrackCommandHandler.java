@@ -12,13 +12,13 @@ import org.springframework.stereotype.Component;
 public class UntrackCommandHandler implements ICommandHandler {
 
     private final DialogStateService dialogStateService;
-    private final Map<String, IUntrackStateHandler> stateHandlers;
+    private final Map<String, IStateHandler> stateHandlers;
 
     @Getter
     @Setter
     private String currentMessage = "";
 
-    public UntrackCommandHandler(DialogStateService dialogStateService, Map<String, IUntrackStateHandler> stateHandlers) {
+    public UntrackCommandHandler(DialogStateService dialogStateService, Map<String, IStateHandler> stateHandlers) {
         this.dialogStateService = dialogStateService;
         this.stateHandlers = stateHandlers;
     }
@@ -26,7 +26,7 @@ public class UntrackCommandHandler implements ICommandHandler {
     @Override
     public String handleCommand(Long chatId) {
         EDialogState state = dialogStateService.getState(chatId);
-        IUntrackStateHandler stateHandler = stateHandlers.get(state.name());
+        IStateHandler stateHandler = stateHandlers.get(state.name());
         return stateHandler.handleState(chatId, state, currentMessage);
     }
 

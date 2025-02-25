@@ -7,18 +7,18 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 @Service
 public class StackOverflowClient implements IClients {
 
-    private final RestClient restClient;
+    private final WebClient webClient;
     private static final Pattern STACK_OVERFLOW_PATTERN = Pattern.compile("https://stackoverflow.com/questions/(\\d+)");
     private static final Logger LOGGER = LoggerFactory.getLogger(StackOverflowClient.class);
 
-    public StackOverflowClient(RestClient.Builder restClientBuilder) {
-        this.restClient = restClientBuilder.baseUrl("https://api.stackexchange.com/2.3").build();
+    public StackOverflowClient(WebClient.Builder webClientBuilder) {
+        this.webClient = webClientBuilder.baseUrl("https://api.stackexchange.com/2.3").build();
     }
 
     @Override
@@ -31,20 +31,14 @@ public class StackOverflowClient implements IClients {
 
         LOGGER.info("Fetching data from StackOverflow API for question {}", questionId);
 
-        return Mono.fromCallable(() ->
-                restClient.get()
-                    .uri(uriBuilder -> uriBuilder.path("/questions/{id}")
-                        .queryParam("site", "stackoverflow")
-                        .build(questionId))
-                    .retrieve()
-                    .body(StackOverflowResponse.class)
-            )
-            .filter(response -> response != null && !response.getQuestions().isEmpty())
-            .map(response -> Instant.ofEpochSecond(response.getQuestions().getFirst().getLast_activity_date()))
-            .onErrorResume(e -> {
-                LOGGER.error("Error fetching StackOverflow data for question {}", questionId, e);
-                return Mono.empty();
-            });
+        return webClient.get()
+            .uri(uriBuilder -> uriBuilder.path("/questions/{id}")
+                .queryParam("site", "stackoverflow")
+                .build(questionId))
+            .retrieve()
+            .bodyToMono(StackOverflowResponse.class)
+            .filter(response -> !response.getQuestions().isEmpty())
+            .map(response -> Instant.ofEpochSecond(response.getQuestions().getFirst().getLast_activity_date()));
     }
 
     @Override

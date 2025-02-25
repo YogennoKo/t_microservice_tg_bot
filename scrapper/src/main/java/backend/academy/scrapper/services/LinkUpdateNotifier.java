@@ -1,5 +1,6 @@
 package backend.academy.scrapper.services;
 
+import backend.academy.scrapper.ScrapperConfig;
 import backend.academy.scrapper.models.Link;
 import backend.academy.scrapper.models.LinkUpdate;
 import backend.academy.scrapper.repositories.InMemoryChatLinkRepository;
@@ -19,8 +20,8 @@ public class LinkUpdateNotifier implements INotifier {
     private final InMemoryLinkRepository linkRepository;
     private final InMemoryChatLinkRepository chatLinkRepository;
 
-    public LinkUpdateNotifier(RestClient.Builder restClientBuilder, InMemoryLinkRepository linkRepository, InMemoryChatLinkRepository chatLinkRepository) {
-        this.restClient = restClientBuilder.baseUrl("http://localhost:8080").build();
+    public LinkUpdateNotifier(RestClient.Builder restClientBuilder, InMemoryLinkRepository linkRepository, InMemoryChatLinkRepository chatLinkRepository, ScrapperConfig scrapperConfig) {
+        this.restClient = restClientBuilder.baseUrl(scrapperConfig.botUrl()).build();
         this.linkRepository = linkRepository;
         this.chatLinkRepository = chatLinkRepository;
     }

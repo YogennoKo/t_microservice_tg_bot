@@ -9,14 +9,14 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component("AWAITING_TAGS")
-public class AwaitingTagsTrackStateHandler implements ITrackStateHandler {
+public class AwaitingTagsStateHandler implements IStateHandler {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingTagsTrackStateHandler.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingTagsStateHandler.class);
 
     private final DialogStateService dialogStateService;
 
     @Autowired
-    public AwaitingTagsTrackStateHandler(DialogStateService dialogStateService) {
+    public AwaitingTagsStateHandler(DialogStateService dialogStateService) {
         this.dialogStateService = dialogStateService;
     }
 
