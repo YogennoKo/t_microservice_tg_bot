@@ -1,10 +1,10 @@
 package backend.academy.bot.handlers;
 
-import backend.academy.bot.models.AddLinkRequest;
 import backend.academy.bot.models.EDialogState;
 import backend.academy.bot.services.BotService;
 import backend.academy.bot.utility.services.DialogStateService;
 import java.util.List;
+import backend.academy.models.models.AddLinkRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,9 +1,9 @@
 package backend.academy.bot.services;
 
 import backend.academy.bot.BotConfig;
-import backend.academy.bot.models.AddLinkRequest;
-import backend.academy.bot.models.ListLinksResponse;
-import backend.academy.bot.models.RemoveLinkRequest;
+import backend.academy.models.models.AddLinkRequest;
+import backend.academy.models.models.ListLinksResponse;
+import backend.academy.models.models.RemoveLinkRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

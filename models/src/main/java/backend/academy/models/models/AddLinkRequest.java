@@ -1,4 +1,4 @@
-package backend.academy.bot.models;
+package backend.academy.models.models;
 
 import java.util.List;
 import lombok.Getter;
@@ -15,21 +15,6 @@ public class AddLinkRequest extends LinkRequest {
         this.filters = filters;
         this.tags = tags;
     }
-
-    public List<String> getFilters() {
-        return filters;
-    }
-
-    public void setFilters(List<String> filters) {
-        this.filters = filters;
-    }
-
-    public List<String> getTags() {
-        return tags;
-    }
-
-    public void setTags(List<String> tags) {
-        this.tags = tags;
-    }
 }
+
 

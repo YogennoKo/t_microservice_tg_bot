@@ -1,12 +1,12 @@
 package backend.academy.bot.utility.services;
 
-import backend.academy.bot.models.AddLinkRequest;
 import backend.academy.bot.models.EDialogState;
-import org.springframework.stereotype.Service;
+import backend.academy.models.models.AddLinkRequest;
+import backend.academy.models.models.LinkRequest;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
-import backend.academy.bot.models.LinkRequest;
+import org.springframework.stereotype.Service;
 
 @Service
 public class DialogStateService {

@@ -1,8 +1,8 @@
 package backend.academy.scrapper.services;
 
+import backend.academy.models.models.LinkUpdate;
+import backend.academy.models.models.Link;
 import backend.academy.scrapper.ScrapperConfig;
-import backend.academy.scrapper.models.Link;
-import backend.academy.scrapper.models.LinkUpdate;
 import backend.academy.scrapper.repositories.InMemoryChatLinkRepository;
 import backend.academy.scrapper.repositories.InMemoryLinkRepository;
 import java.util.concurrent.CompletableFuture;

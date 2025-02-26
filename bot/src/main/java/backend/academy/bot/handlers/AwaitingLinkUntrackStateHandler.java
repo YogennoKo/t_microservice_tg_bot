@@ -1,10 +1,10 @@
 package backend.academy.bot.handlers;
 
 import backend.academy.bot.models.EDialogState;
-import backend.academy.bot.models.RemoveLinkRequest;
 import backend.academy.bot.services.BotService;
 import backend.academy.bot.utility.services.DialogStateService;
 import backend.academy.bot.utility.services.LinkValidatorService;
+import backend.academy.models.models.RemoveLinkRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

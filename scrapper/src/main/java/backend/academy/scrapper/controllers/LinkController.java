@@ -1,11 +1,11 @@
 package backend.academy.scrapper.controllers;
 
-import backend.academy.scrapper.models.AddLinkRequest;
-import backend.academy.scrapper.models.ApiErrorResponse;
-import backend.academy.scrapper.models.Link;
-import backend.academy.scrapper.models.LinkResponse;
-import backend.academy.scrapper.models.ListLinksResponse;
-import backend.academy.scrapper.models.RemoveLinkRequest;
+import backend.academy.models.models.AddLinkRequest;
+import backend.academy.models.models.ApiErrorResponse;
+import backend.academy.models.models.Link;
+import backend.academy.models.models.LinkResponse;
+import backend.academy.models.models.ListLinksResponse;
+import backend.academy.models.models.RemoveLinkRequest;
 import backend.academy.scrapper.repositories.IChatLinkRepository;
 import backend.academy.scrapper.repositories.IChatRepository;
 import backend.academy.scrapper.repositories.ILinkRepository;

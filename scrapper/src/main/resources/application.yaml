@@ -3,7 +3,7 @@ app:
   stackoverflow:
     key: ${SO_TOKEN_KEY}
     access-token: ${SO_ACCESS_TOKEN}
-  bot-url: ${BOT_URL}
+  bot-url: ${BOT_URL:http://localhost:8080} # env variable
 
 spring:
   application:
@@ -28,7 +28,7 @@ logging:
     name: logs/scraper.log
 
 server:
-  port: ${SCRAPPER_PORT}
+  port: ${SCRAPPER_PORT:8081}
 
 springdoc:
   swagger-ui:

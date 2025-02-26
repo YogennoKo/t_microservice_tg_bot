@@ -1,6 +1,6 @@
 package backend.academy.scrapper.repositories;
 
-import backend.academy.scrapper.models.Link;
+import backend.academy.models.models.Link;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

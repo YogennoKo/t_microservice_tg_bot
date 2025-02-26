@@ -1,4 +1,4 @@
-package backend.academy.bot.models;
+package backend.academy.models.models;
 
 import lombok.Getter;
 
@@ -8,4 +8,3 @@ public class RemoveLinkRequest extends LinkRequest {
         super(link);
     }
 }
-

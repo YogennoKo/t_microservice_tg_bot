@@ -1,7 +1,7 @@
 package backend.academy.bot.controllers;
 
-import backend.academy.bot.models.LinkUpdate;
 import backend.academy.bot.utility.services.IMessageService;
+import backend.academy.models.models.LinkUpdate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;

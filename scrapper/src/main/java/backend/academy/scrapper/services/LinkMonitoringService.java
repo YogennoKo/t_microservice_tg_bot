@@ -1,7 +1,7 @@
 package backend.academy.scrapper.services;
 
+import backend.academy.models.models.Link;
 import backend.academy.scrapper.clients.IClients;
-import backend.academy.scrapper.models.Link;
 import backend.academy.scrapper.repositories.InMemoryLinkRepository;
 import java.time.Instant;
 import java.util.List;

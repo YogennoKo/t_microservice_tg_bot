@@ -1,7 +1,8 @@
-package backend.academy.bot.models;
+package backend.academy.models.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+
 import java.util.List;
 
 @AllArgsConstructor

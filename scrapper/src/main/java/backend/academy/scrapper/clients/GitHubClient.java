@@ -37,7 +37,7 @@ public class GitHubClient implements IClients {
         return webClient.get()
             .uri("/repos/{owner}/{repo}", owner, repo)
             .retrieve()
-            .bodyToMono(String.class) // Получаем JSON как строку
+            .bodyToMono(String.class)
             .doOnNext(json -> LOGGER.info("GitHub API response: {}", json))
             .flatMap(json -> {
                 try {

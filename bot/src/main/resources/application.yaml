@@ -1,6 +1,6 @@
 app:
   telegram-token: ${TELEGRAM_TOKEN} # env variable
-  scrapper-url: ${SCRAPPER_URL}
+  scrapper-url: ${SCRAPPER_URL:http://localhost:8081} # env variable
 
 spring:
   application:
@@ -26,7 +26,7 @@ logging:
     file:
       name: logs/bot.log
 server:
-  port: ${BOT_PORT}
+  port: ${BOT_PORT:8080}
 
 springdoc:
   swagger-ui:

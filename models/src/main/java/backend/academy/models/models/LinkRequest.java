@@ -1,4 +1,4 @@
-package backend.academy.bot.models;
+package backend.academy.models.models;
 
 import lombok.Getter;
 
@@ -11,4 +11,3 @@ public abstract class LinkRequest {
     }
 
 }
-

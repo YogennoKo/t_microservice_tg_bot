@@ -1,8 +1,8 @@
 package backend.academy.bot.handlers;
 
 import backend.academy.bot.models.ECommands;
-import backend.academy.bot.models.ListLinksResponse;
 import backend.academy.bot.services.BotService;
+import backend.academy.models.models.ListLinksResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

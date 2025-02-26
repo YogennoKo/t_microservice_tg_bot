@@ -1,9 +1,7 @@
 package backend.academy.scrapper.controllers;
 
-import backend.academy.scrapper.models.ApiErrorResponse;
-import backend.academy.scrapper.repositories.IChatLinkRepository;
+import backend.academy.models.models.ApiErrorResponse;
 import backend.academy.scrapper.repositories.IChatRepository;
-import backend.academy.scrapper.repositories.InMemoryChatRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;

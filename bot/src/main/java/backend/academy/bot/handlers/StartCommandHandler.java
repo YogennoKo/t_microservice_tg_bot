@@ -1,6 +1,5 @@
 package backend.academy.bot.handlers;
 
-import backend.academy.bot.BotApplication;
 import backend.academy.bot.models.ECommands;
 import backend.academy.bot.services.BotService;
 import org.springframework.stereotype.Component;

@@ -1,6 +1,6 @@
 package backend.academy.scrapper.repositories;
 
-import backend.academy.scrapper.models.ChatLink;
+import backend.academy.models.models.ChatLink;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class InMemoryChatLinkRepository implements IChatLinkRepository{
+public class InMemoryChatLinkRepository implements IChatLinkRepository {
     private static final Logger LOGGER = LoggerFactory.getLogger(InMemoryChatLinkRepository.class);
     private final Map<Long, Set<ChatLink>> chatLinks = new HashMap<>();
 

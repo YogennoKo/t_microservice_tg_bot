@@ -1,4 +1,4 @@
-package backend.academy.scrapper.models;
+package backend.academy.models.models;
 
 import java.util.List;
 import lombok.Getter;

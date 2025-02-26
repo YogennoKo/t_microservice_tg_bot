@@ -1,12 +1,11 @@
 package backend.academy.scrapper.repositories;
 
-import backend.academy.scrapper.clients.GitHubClient;
-import backend.academy.scrapper.models.Link;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import backend.academy.models.models.Link;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
