@@ -1,6 +1,5 @@
 package backend.academy.scrapper.controllers;
 
-import backend.academy.models.models.ApiErrorResponse;
 import backend.academy.scrapper.repositories.IChatRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,8 +19,8 @@ public class ChatController {
 
     @PostMapping("/{id}")
     public ResponseEntity<?> registerChat(@PathVariable Long id) {
-        if (id == null || id <= 0) {
-            return ResponseEntity.badRequest().body(new ApiErrorResponse("Некорректный ID", "400"));
+        if (id <= 0) {
+            throw new IllegalArgumentException("Некорректный ID");
         }
         chatRepository.addChat(id);
         System.out.println("Chat registered: " + id);
@@ -31,9 +30,10 @@ public class ChatController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteChat(@PathVariable Long id) {
         if (!chatRepository.exists(id)) {
-            return ResponseEntity.status(404).body(new ApiErrorResponse("Чат не найден", "404"));
+            throw new IllegalStateException("Чат не найден");
         }
         chatRepository.removeChat(id);
         return ResponseEntity.ok().build();
     }
 }
+

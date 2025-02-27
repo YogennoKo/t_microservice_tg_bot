@@ -2,6 +2,7 @@ package backend.academy.bot.services;
 
 import backend.academy.bot.BotConfig;
 import backend.academy.models.models.AddLinkRequest;
+import backend.academy.models.models.ApiErrorResponse;
 import backend.academy.models.models.ListLinksResponse;
 import backend.academy.models.models.RemoveLinkRequest;
 import org.slf4j.Logger;
@@ -10,8 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
-import reactor.core.publisher.Mono;
 
 @Service
 public class BotService implements IService {
@@ -25,16 +26,28 @@ public class BotService implements IService {
     }
 
     @Override
-    public void trackLink(Long chatId, AddLinkRequest request) {
-        LOGGER.info("Tracking link {} for chat {}", request.getLink(), chatId);
-        restClient.post()
-            .uri("/links")
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .contentType(MediaType.APPLICATION_JSON)
-            .accept(MediaType.APPLICATION_JSON)
-            .body(request)
-            .retrieve()
-            .toBodilessEntity();
+    public String trackLink(Long chatId, AddLinkRequest request) {
+        try {
+            restClient.post()
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .toBodilessEntity();
+            return "";
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode().is4xxClientError()) {
+                ApiErrorResponse errorResponse = e.getResponseBodyAs(ApiErrorResponse.class);
+                LOGGER.error("Ошибка при добавлении ссылки: {}", errorResponse != null ? errorResponse.getDescription() : "Неизвестная ошибка");
+                return errorResponse != null ? errorResponse.getDescription() : "Ошибка при добавлении ссылки";
+            }
+            throw e;
+        } catch (Exception e) {
+            LOGGER.error("Не удалось отследить ссылку: {}", e.getMessage());
+            return e.getMessage();
+        }
     }
 
     @Override
@@ -51,16 +64,14 @@ public class BotService implements IService {
     }
 
     @Override
-    public Mono<ListLinksResponse> getTrackedLinks(Long chatId) {
+    public ListLinksResponse getTrackedLinks(Long chatId) {
         LOGGER.info("Getting tracked links for chat {}", chatId);
-        return Mono.fromCallable(() ->
-            restClient.get()
-                .uri("/links")
-                .header("Tg-Chat-Id", String.valueOf(chatId))
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .body(ListLinksResponse.class)
-        );
+        return restClient.get()
+            .uri("/links")
+            .header("Tg-Chat-Id", String.valueOf(chatId))
+            .accept(MediaType.APPLICATION_JSON)
+            .retrieve()
+            .body(ListLinksResponse.class);
     }
 
     @Override

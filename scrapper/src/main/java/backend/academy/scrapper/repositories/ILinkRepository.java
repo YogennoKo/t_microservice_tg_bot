@@ -17,4 +17,8 @@ public interface ILinkRepository {
 
     void updateLastChecked(Long id, Instant now);
 
+    void removeLink(Long id);
+
+    void cascadeRemoveLink(Long id);
+
 }

@@ -6,11 +6,11 @@ import backend.academy.models.models.RemoveLinkRequest;
 import reactor.core.publisher.Mono;
 
 public interface IService {
-    void trackLink(Long chatId, AddLinkRequest request);
+    String trackLink(Long chatId, AddLinkRequest request);
 
     void untrackLink(Long chatId, RemoveLinkRequest request);
 
-    Mono<ListLinksResponse> getTrackedLinks(Long chatId);
+    ListLinksResponse getTrackedLinks(Long chatId);
 
     void addChat(Long chatId);
 

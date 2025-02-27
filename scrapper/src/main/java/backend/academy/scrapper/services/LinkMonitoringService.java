@@ -2,6 +2,9 @@ package backend.academy.scrapper.services;
 
 import backend.academy.models.models.Link;
 import backend.academy.scrapper.clients.IClients;
+import backend.academy.scrapper.repositories.IChatLinkRepository;
+import backend.academy.scrapper.repositories.IChatRepository;
+import backend.academy.scrapper.repositories.ILinkRepository;
 import backend.academy.scrapper.repositories.InMemoryLinkRepository;
 import java.time.Instant;
 import java.util.List;
@@ -16,18 +19,20 @@ import reactor.core.publisher.Mono;
 public class LinkMonitoringService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(LinkMonitoringService.class);
-    private final InMemoryLinkRepository linkRepository;
+    private final ILinkRepository linkRepository;
     private final LinkUpdateNotifier linkUpdateNotifier;
     private final List<IClients> updateCheckers;
 
+
     @Autowired
-    public LinkMonitoringService(InMemoryLinkRepository linkRepository, LinkUpdateNotifier linkUpdateNotifier, List<IClients> updateCheckers) {
+    public LinkMonitoringService(ILinkRepository linkRepository, LinkUpdateNotifier linkUpdateNotifier,
+                                 List<IClients> updateCheckers) {
         this.linkRepository = linkRepository;
         this.linkUpdateNotifier = linkUpdateNotifier;
         this.updateCheckers = updateCheckers;
     }
 
-    @Scheduled(fixedRate = 60 * 1000) // 1 minute
+    @Scheduled(fixedRate = 60 * 1000)
     public void checkForUpdates() {
         LOGGER.info("Checking for updates");
         List<Link> links = linkRepository.getAllLinks();
@@ -38,6 +43,12 @@ public class LinkMonitoringService {
                     linkUpdateNotifier.notify(link.getId());
                     linkRepository.updateLastChecked(link.getId(), Instant.now());
                 })
+                .onErrorResume(e -> {
+                    LOGGER.warn("Removing invalid link: {}", link.getUrl());
+                    linkUpdateNotifier.notifyBrokenLink(link.getId());
+                    linkRepository.cascadeRemoveLink(link.getId());
+                    return Mono.empty();
+                })
                 .subscribe();
         }
     }
@@ -47,7 +58,7 @@ public class LinkMonitoringService {
         return updateCheckers.stream()
             .filter(checker -> checker.supports(url))
             .findFirst()
-            .map(checker -> checker.getLastUpdated(url))
+            .map(checker -> checker.getLastUpdate(url))
             .orElse(Mono.empty());
     }
 }

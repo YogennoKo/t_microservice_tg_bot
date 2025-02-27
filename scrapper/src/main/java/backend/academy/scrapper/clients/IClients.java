@@ -5,7 +5,7 @@ import java.time.Instant;
 
 public interface IClients {
 
-    Mono<Instant> getLastUpdated(String url);
+    Mono<Instant> getLastUpdate(String url);
 
     boolean supports(String url);
 }

@@ -18,7 +18,7 @@ public class ListCommandHandler implements ICommandHandler {
 
     @Override
     public String handleCommand(Long chatId) {
-        ListLinksResponse listOfTrackedLinks = botService.getTrackedLinks(chatId).block();
+        ListLinksResponse listOfTrackedLinks = botService.getTrackedLinks(chatId);
         if (listOfTrackedLinks == null) {
             LOGGER.info("The list of tracked links for chat {} is null.", chatId);
             return "Простите, произошла ошибка при получении списка отслеживаемых ссылок.";

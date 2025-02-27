@@ -13,9 +13,14 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class InMemoryLinkRepository implements ILinkRepository {
     private static final Logger LOGGER = LoggerFactory.getLogger(InMemoryLinkRepository.class);
+    private final IChatLinkRepository chatLinkRepository;
     private final Map<Long, Link> links = new HashMap<>();
     private final Map<String, Long> urlToId = new HashMap<>();
     private long nextId = 1;
+
+    public InMemoryLinkRepository(IChatLinkRepository chatLinkRepository) {
+        this.chatLinkRepository = chatLinkRepository;
+    }
 
     public Link addLink(String url) {
         if (urlToId.containsKey(url)) {
@@ -46,5 +51,18 @@ public class InMemoryLinkRepository implements ILinkRepository {
     public void updateLastChecked(Long id, Instant now) {
         LOGGER.info("Updating last checked for link {}", id);
         links.get(id).setLastChecked(now);
+    }
+
+    public void removeLink(Long id) {
+        LOGGER.info("Removing link {}", id);
+        Link link = links.remove(id);
+        urlToId.remove(link.getUrl());
+    }
+
+    public void cascadeRemoveLink(Long id) {
+        LOGGER.info("Cascade removing link {}", id);
+        Link link = links.remove(id);
+        urlToId.remove(link.getUrl());
+        chatLinkRepository.getChatIdsByLinkId(id).forEach(chatId -> chatLinkRepository.removeTracking(chatId, id));
     }
 }

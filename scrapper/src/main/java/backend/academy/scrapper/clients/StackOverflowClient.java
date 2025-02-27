@@ -1,12 +1,13 @@
 package backend.academy.scrapper.clients;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import backend.academy.scrapper.models.StackOverflowResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -25,7 +26,7 @@ public class StackOverflowClient implements IClients {
     }
 
     @Override
-    public Mono<Instant> getLastUpdated(String url) {
+    public Mono<Instant> getLastUpdate(String url) {
         Matcher matcher = STACK_OVERFLOW_PATTERN.matcher(url);
         if (!matcher.matches()) {
             return Mono.empty();
@@ -35,24 +36,27 @@ public class StackOverflowClient implements IClients {
         LOGGER.info("Fetching data from StackOverflow API for question {}", questionId);
 
         return webClient.get()
-            .uri(uriBuilder -> uriBuilder.path("/questions/{id}")
-                .queryParam("site", "stackoverflow")
-                .build(questionId))
+            .uri("/questions/{id}?site=stackoverflow", questionId)
             .retrieve()
-            .bodyToMono(String.class)  // Получаем как строку
-            .doOnNext(response -> LOGGER.info("Raw API response: {}", response))
-            .flatMap(response -> {
+            .onStatus(HttpStatusCode::isError, response -> {
+                LOGGER.error("StackOverflow question not found: {}", questionId);
+                return Mono.error(new RuntimeException("Question not found"));
+            })
+            .bodyToMono(String.class)
+            .doOnNext(json -> LOGGER.info("StackOverflow API response: {}", json))
+            .flatMap(json -> {
                 try {
-                    JsonNode root = objectMapper.readTree(response);
-                    JsonNode items = root.get("items");
-                    if (items != null && items.isArray() && !items.isEmpty()) {
-                        long lastActivityDate = items.get(0).get("last_activity_date").asLong();
-                        return Mono.just(Instant.ofEpochSecond(lastActivityDate));
+                    StackOverflowResponse response = objectMapper.readValue(json, StackOverflowResponse.class);
+                    if (response.getQuestions().isEmpty()) {
+                        LOGGER.error("StackOverflow API response has no items for question ID {}", questionId);
+                        return Mono.error(new RuntimeException("Question does not exist"));
                     }
+                    long lastActivityDate = response.getQuestions().getFirst().getLast_activity_date();
+                    return Mono.just(Instant.ofEpochSecond(lastActivityDate));
                 } catch (Exception e) {
-                    LOGGER.error("Error parsing JSON response", e);
+                    LOGGER.error("Error parsing StackOverflow API response: {}", json, e);
+                    return Mono.empty();
                 }
-                return Mono.empty();
             });
     }
 

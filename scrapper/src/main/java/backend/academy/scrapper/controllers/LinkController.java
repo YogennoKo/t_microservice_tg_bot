@@ -36,15 +36,16 @@ public class LinkController {
         this.chatLinkRepository = chatLinkRepository;
     }
 
-
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> getTrackedLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
+    public ResponseEntity<ListLinksResponse> getTrackedLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
         if (!chatRepository.exists(chatId)) {
-            return ResponseEntity.badRequest().body(new ApiErrorResponse("Чат не зарегистрирован", "400"));
+            throw new IllegalStateException("Чат не зарегистрирован");
         }
+
         List<LinkResponse> links = chatLinkRepository.getTrackedLinks(chatId).stream()
             .map(linkId -> linkRepository.getLink(linkId)
-                .map(link -> new LinkResponse(link.getId(), link.getUrl(), chatLinkRepository.getTags(chatId, linkId),
+                .map(link -> new LinkResponse(link.getId(), link.getUrl(),
+                    chatLinkRepository.getTags(chatId, linkId),
                     chatLinkRepository.getFilters(chatId, linkId)))
                 .orElse(null))
             .filter(Objects::nonNull)
@@ -54,25 +55,39 @@ public class LinkController {
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> addTracking(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody AddLinkRequest request) {
+    public ResponseEntity<LinkResponse> addTracking(@RequestHeader("Tg-Chat-Id") Long chatId,
+                                                    @RequestBody AddLinkRequest request) {
         if (!chatRepository.exists(chatId) || request.getLink() == null) {
-            return ResponseEntity.badRequest().body(new ApiErrorResponse("Некорректные параметры", "400"));
+            throw new IllegalArgumentException("Некорректные параметры");
         }
+
+        linkRepository.getLinkIdByUrl(request.getLink()).ifPresent(linkId -> {
+            if (chatLinkRepository.getTrackedLinks(chatId).contains(linkId)) {
+                throw new IllegalStateException("Ссылка уже отслеживается");
+            }
+        });
+
         Link link = linkRepository.addLink(request.getLink());
         chatLinkRepository.addTracking(chatId, link.getId(), request.getTags(), request.getFilters());
+
         System.out.println("Link added: " + link.getId() + " " + link.getUrl());
         return ResponseEntity.ok(new LinkResponse(link.getId(), link.getUrl(), request.getTags(), request.getFilters()));
     }
 
     @DeleteMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> removeTracking(@RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody RemoveLinkRequest request) {
+    public ResponseEntity<LinkResponse> removeTracking(@RequestHeader("Tg-Chat-Id") Long chatId,
+                                                       @RequestBody RemoveLinkRequest request) {
         if (!chatRepository.exists(chatId) || request.getLink() == null) {
-            return ResponseEntity.badRequest().body(new ApiErrorResponse("Некорректные параметры", "400"));
+            throw new IllegalArgumentException("Некорректные параметры");
         }
-        Optional<Long> linkIdOpt = linkRepository.getLinkIdByUrl(request.getLink());
-        if (linkIdOpt.isEmpty() || !chatLinkRepository.removeTracking(chatId, linkIdOpt.get())) {
-            return ResponseEntity.status(404).body(new ApiErrorResponse("Ссылка не найдена", "404"));
+
+        Long linkId = linkRepository.getLinkIdByUrl(request.getLink())
+            .orElseThrow(() -> new IllegalStateException("Ссылка не найдена"));
+
+        if (!chatLinkRepository.removeTracking(chatId, linkId)) {
+            throw new IllegalStateException("Ссылка не найдена");
         }
-        return ResponseEntity.ok(new LinkResponse(linkIdOpt.get(), request.getLink(), List.of(), List.of()));
+
+        return ResponseEntity.ok(new LinkResponse(linkId, request.getLink(), List.of(), List.of()));
     }
 }

@@ -8,6 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -24,7 +25,7 @@ public class GitHubClient implements IClients {
     }
 
     @Override
-    public Mono<Instant> getLastUpdated(String url) {
+    public Mono<Instant> getLastUpdate(String url) {
         Matcher matcher = GITHUB_PATTERN.matcher(url);
         if (!matcher.matches()) {
             return Mono.empty();
@@ -37,13 +38,17 @@ public class GitHubClient implements IClients {
         return webClient.get()
             .uri("/repos/{owner}/{repo}", owner, repo)
             .retrieve()
+            .onStatus(HttpStatusCode::isError, response -> {
+                LOGGER.error("GitHub repository not found: {}/{}", owner, repo);
+                return Mono.error(new RuntimeException("Repository not found"));
+            })
             .bodyToMono(String.class)
             .doOnNext(json -> LOGGER.info("GitHub API response: {}", json))
             .flatMap(json -> {
                 try {
                     GitHubRepoResponse response = new ObjectMapper().readValue(json, GitHubRepoResponse.class);
                     if (response.getUpdated_at() == null) {
-                        LOGGER.error("GitHub API response has null published_at for {}/{}: {}", owner, repo, json);
+                        LOGGER.error("GitHub API response has null updated_at for {}/{}", owner, repo);
                         return Mono.empty();
                     }
                     return Mono.just(Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())));
@@ -52,7 +57,6 @@ public class GitHubClient implements IClients {
                     return Mono.empty();
                 }
             });
-
     }
 
     @Override

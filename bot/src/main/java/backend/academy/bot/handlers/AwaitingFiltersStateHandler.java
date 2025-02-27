@@ -4,6 +4,7 @@ import backend.academy.bot.models.EDialogState;
 import backend.academy.bot.services.BotService;
 import backend.academy.bot.utility.services.DialogStateService;
 import java.util.List;
+import java.util.Objects;
 import backend.academy.models.models.AddLinkRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,10 +32,20 @@ public class AwaitingFiltersStateHandler implements IStateHandler {
         dialogStateService.setUserTrackingFilters(chatId, filters);
         LOGGER.info("Filters {} are being tracked for chat {}", filters, chatId);
 
-        botService.trackLink(chatId, (AddLinkRequest) dialogStateService.getTrackingLink(chatId));
-        LOGGER.info("Link {} has been tracked for chat {}", dialogStateService.getTrackingLink(chatId).getLink(), chatId);
+        AddLinkRequest linkRequest = (AddLinkRequest) dialogStateService.getTrackingLink(chatId);
+
+        String response = botService.trackLink(chatId, linkRequest);
+
         dialogStateService.clear(chatId);
-        LOGGER.info("State has been cleared for chat {}", chatId);
+        LOGGER.info("Dialog state has been cleared for chat {}", chatId);
+
+        if (!Objects.equals(response, "")) {
+            LOGGER.error("Error while tracking link: {}", response);
+            return response;
+        }
+
+        LOGGER.info("Link has been tracked for chat {}", chatId);
         return state.getMessage();
     }
+
 }

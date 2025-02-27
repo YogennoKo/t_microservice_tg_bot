@@ -52,4 +52,31 @@ public class LinkUpdateNotifier implements INotifier {
             }
         });
     }
+
+    @Override
+    public void notifyBrokenLink(Long id) {
+        LinkUpdate linkUpdate = new LinkUpdate(
+            id,
+            linkRepository.getLink(id).map(Link::getUrl).orElse(""),
+            "Сломанная ссылка",
+            chatLinkRepository.getChatIdsByLinkId(id)
+        );
+
+        LOGGER.info("Sending broken link message for link {}", id);
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                restClient.post()
+                    .uri("/broken_links")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .body(linkUpdate)
+                    .retrieve()
+                    .toBodilessEntity();
+                LOGGER.info("Successfully sent broken link message for link {}", id);
+            } catch (Exception e) {
+                LOGGER.error("Error sending broken link message for link {}", id, e);
+            }
+        });
+    }
 }
