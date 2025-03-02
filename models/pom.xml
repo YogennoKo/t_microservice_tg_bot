@@ -58,7 +58,6 @@
         <!--        </dependency>-->
 
 
-
         <!-- Actuator -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -96,8 +95,7 @@
             <scope>runtime</scope>
             <optional>true</optional>
         </dependency>
-
-
-
     </dependencies>
+
+
 </project>
