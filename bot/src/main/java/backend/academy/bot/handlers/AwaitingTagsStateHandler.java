@@ -2,11 +2,11 @@ package backend.academy.bot.handlers;
 
 import backend.academy.bot.models.EDialogState;
 import backend.academy.bot.utility.services.DialogStateService;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.util.List;
 
 @Component("AWAITING_TAGS")
 public class AwaitingTagsStateHandler implements IStateHandler {

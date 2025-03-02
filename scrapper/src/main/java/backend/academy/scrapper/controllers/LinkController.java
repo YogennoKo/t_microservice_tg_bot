@@ -1,7 +1,6 @@
 package backend.academy.scrapper.controllers;
 
 import backend.academy.models.models.AddLinkRequest;
-import backend.academy.models.models.ApiErrorResponse;
 import backend.academy.models.models.Link;
 import backend.academy.models.models.LinkResponse;
 import backend.academy.models.models.ListLinksResponse;
@@ -11,7 +10,6 @@ import backend.academy.scrapper.repositories.IChatRepository;
 import backend.academy.scrapper.repositories.ILinkRepository;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;

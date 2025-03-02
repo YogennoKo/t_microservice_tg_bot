@@ -3,9 +3,11 @@ package backend.academy.models.models;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
 @AllArgsConstructor
 @Getter
+@Setter
 public class ListLinksResponse {
     final private List<LinkResponse> links;
     final private int size;

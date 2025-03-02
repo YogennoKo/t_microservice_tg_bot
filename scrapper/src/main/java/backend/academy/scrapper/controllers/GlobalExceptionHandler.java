@@ -14,29 +14,29 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(WebClientResponseException.NotFound.class)
     public ResponseEntity<ApiErrorResponse> handleNotFoundException(WebClientResponseException.NotFound ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-            .body(new ApiErrorResponse("Ссылка недоступна (404 Not Found)", "404"));
+            .body(new ApiErrorResponse("Ссылка недоступна (404 Not Found)", 404));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-            .body(new ApiErrorResponse("Ошибка валидации входных данных", "400"));
+            .body(new ApiErrorResponse("Ошибка валидации входных данных", 400));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGeneralException(Exception ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-            .body(new ApiErrorResponse("Внутренняя ошибка сервера", "500"));
+            .body(new ApiErrorResponse("Внутренняя ошибка сервера", 500));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(new ApiErrorResponse(ex.getMessage(), "400"));
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(ex.getMessage(), 400));
     }
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ApiErrorResponse> handleIllegalStateException(IllegalStateException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrorResponse(ex.getMessage(), "404"));
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrorResponse(ex.getMessage(), 404));
     }
 
 }

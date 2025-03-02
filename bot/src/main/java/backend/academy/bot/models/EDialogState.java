@@ -6,8 +6,8 @@ import lombok.Getter;
 public enum EDialogState {
     IDLE(""),
     AWAITING_LINK("Введите тэги (опционально) или отправьте /skip:"),
-    AWAITING_TAGS( "Настройте фильтры (опционально) или отправьте /skip:"),
-    AWAITING_FILTERS( "Ссылка добавлена в отслеживание!"),
+    AWAITING_TAGS("Настройте фильтры (опционально) или отправьте /skip:"),
+    AWAITING_FILTERS("Ссылка добавлена в отслеживание!"),
     IDLE_TRACKED("Введите ссылку для отслеживания:"),
     AWAITING_UNTRACKED_LINK("Ссылка удалена из отслеживания!"),
     IDLE_UNTRACKED("Введите ссылку для удаления из отслеживания:");

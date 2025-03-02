@@ -2,10 +2,7 @@ package backend.academy.scrapper.services;
 
 import backend.academy.models.models.Link;
 import backend.academy.scrapper.clients.IClients;
-import backend.academy.scrapper.repositories.IChatLinkRepository;
-import backend.academy.scrapper.repositories.IChatRepository;
 import backend.academy.scrapper.repositories.ILinkRepository;
-import backend.academy.scrapper.repositories.InMemoryLinkRepository;
 import java.time.Instant;
 import java.util.List;
 import org.slf4j.Logger;

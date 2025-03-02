@@ -5,8 +5,8 @@ import backend.academy.bot.handlers.TrackCommandHandler;
 import backend.academy.bot.handlers.UntrackCommandHandler;
 import backend.academy.bot.models.ECommands;
 import backend.academy.bot.models.EDialogState;
-import backend.academy.bot.utility.services.DialogStateService;
 import backend.academy.bot.utility.services.ChatMessageService;
+import backend.academy.bot.utility.services.DialogStateService;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.BotCommand;
@@ -60,19 +60,19 @@ public class TelegramBotService {
         });
     }
 
-    private void processUpdates(List<Update> updates) {
+    void processUpdates(List<Update> updates) {
         for (Update update : updates) {
             if (update.message() != null && update.message().text() != null) {
                 long chatId = update.message().chat().id();
                 String messageText = update.message().text();
 
                 CompletableFuture.supplyAsync(() -> processCommand(chatId, messageText), executorService)
-                        .thenAccept(response -> messageService.sendMessage(chatId, response));
+                    .thenAccept(response -> messageService.sendMessage(chatId, response));
             }
         }
     }
 
-    private String processCommand(Long chatId, String messageText) {
+    String processCommand(Long chatId, String messageText) {
         EDialogState state = dialogStateService.getState(chatId);
         ECommands command = ECommands.getCommandByText(messageText);
         if (command == ECommands.CANCEL) {

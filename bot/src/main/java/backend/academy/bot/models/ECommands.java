@@ -10,7 +10,8 @@ public enum ECommands {
     LIST("/list", "Показать список отслеживаемых ссылок"),
     TRACK("/track", "Отслеживать ссылку"),
     UNTRACK("/untrack", "Прекратить отслеживание ссылки"),
-    CANCEL("/cancel", "Отменить текущее действие"),;
+    CANCEL("/cancel", "Отменить текущее действие"),
+    ;
 
     private final String command;
     private final String description;

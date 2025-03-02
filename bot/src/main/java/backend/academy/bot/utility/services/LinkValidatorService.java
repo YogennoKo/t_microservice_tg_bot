@@ -1,10 +1,10 @@
 package backend.academy.bot.utility.services;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class LinkValidatorService {
     private static final Logger LOGGER = LoggerFactory.getLogger(LinkValidatorService.class);

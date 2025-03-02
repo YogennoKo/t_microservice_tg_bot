@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 public interface ICommandHandler {
 
     String handleCommand(Long chatId);
+
     ECommands getCommand();
 
     @Autowired
