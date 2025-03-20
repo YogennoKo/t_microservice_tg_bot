@@ -6,16 +6,18 @@ import lombok.Getter;
 
 @AllArgsConstructor
 @Getter
-public class LinkResponse {
-    final private Long id;
-    final private String url;
-    final private List<String> tags;
-    final private List<String> filters;
+public final class LinkResponse {
+
+    private final Long id;
+
+    private final String url;
+
+    private final List<String> tags;
+
+    private final List<String> filters;
 
     @Override
     public String toString() {
-        return "Ссылка: " + url + "; " +
-                "Теги: " + tags + "; " +
-                "Фильтры: " + filters;
+        return "Ссылка: " + url + "; " + "Теги: " + tags + "; " + "Фильтры: " + filters;
     }
 }

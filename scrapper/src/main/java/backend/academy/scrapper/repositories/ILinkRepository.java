@@ -20,5 +20,4 @@ public interface ILinkRepository {
     void removeLink(Long id);
 
     void cascadeRemoveLink(Long id);
-
 }

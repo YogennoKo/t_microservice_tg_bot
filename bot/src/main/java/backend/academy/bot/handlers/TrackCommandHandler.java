@@ -15,14 +15,12 @@ public class TrackCommandHandler implements ICommandHandler {
     private final DialogStateService dialogStateService;
     private final Map<String, IStateHandler> stateHandlers;
 
-
     @Getter
     @Setter
     private String currentMessage = "";
 
     @Autowired
-    public TrackCommandHandler(DialogStateService dialogStateService,
-                               Map<String, IStateHandler> stateHandlers) {
+    public TrackCommandHandler(DialogStateService dialogStateService, Map<String, IStateHandler> stateHandlers) {
         this.dialogStateService = dialogStateService;
         this.stateHandlers = stateHandlers;
     }

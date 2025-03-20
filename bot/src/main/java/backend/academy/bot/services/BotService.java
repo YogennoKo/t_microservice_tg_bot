@@ -28,19 +28,22 @@ public class BotService implements IService {
     @Override
     public String trackLink(Long chatId, AddLinkRequest request) {
         try {
-            restClient.post()
-                .uri("/links")
-                .header("Tg-Chat-Id", String.valueOf(chatId))
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .toBodilessEntity();
+            restClient
+                    .post()
+                    .uri("/links")
+                    .header("Tg-Chat-Id", String.valueOf(chatId))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .toBodilessEntity();
             return "";
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode().is4xxClientError()) {
                 ApiErrorResponse errorResponse = e.getResponseBodyAs(ApiErrorResponse.class);
-                LOGGER.error("Ошибка при добавлении ссылки: {}", errorResponse != null ? errorResponse.getDescription() : "Неизвестная ошибка");
+                LOGGER.error(
+                        "Ошибка при добавлении ссылки: {}",
+                        errorResponse != null ? errorResponse.getDescription() : "Неизвестная ошибка");
                 return errorResponse != null ? errorResponse.getDescription() : "Ошибка при добавлении ссылки";
             }
             throw e;
@@ -51,48 +54,67 @@ public class BotService implements IService {
     }
 
     @Override
-    public void untrackLink(Long chatId, RemoveLinkRequest request) {
-        LOGGER.info("Untracking link {} for chat {}", request.getLink(), chatId);
-        restClient.method(HttpMethod.DELETE)
-            .uri("/links")
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .contentType(MediaType.APPLICATION_JSON)
-            .accept(MediaType.APPLICATION_JSON)
-            .body(request)
-            .retrieve()
-            .toBodilessEntity();
+    public String untrackLink(Long chatId, RemoveLinkRequest request) {
+        try {
+            LOGGER.info("Untracking link {} for chat {}", request.getLink(), chatId);
+            restClient
+                    .method(HttpMethod.DELETE)
+                    .uri("/links")
+                    .header("Tg-Chat-Id", String.valueOf(chatId))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .toBodilessEntity();
+            return "";
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode().is4xxClientError()) {
+                ApiErrorResponse errorResponse = e.getResponseBodyAs(ApiErrorResponse.class);
+                LOGGER.error(
+                        "Ошибка при удалении ссылки: {}",
+                        errorResponse != null ? errorResponse.getDescription() : "Неизвестная ошибка");
+                return errorResponse != null ? errorResponse.getDescription() : "Ошибка при удалении ссылки";
+            }
+            throw e;
+        } catch (Exception e) {
+            LOGGER.error("Не удалось удалить ссылку: {}", e.getMessage());
+            return e.getMessage();
+        }
     }
 
     @Override
     public ListLinksResponse getTrackedLinks(Long chatId) {
         LOGGER.info("Getting tracked links for chat {}", chatId);
-        return restClient.get()
-            .uri("/links")
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .accept(MediaType.APPLICATION_JSON)
-            .retrieve()
-            .body(ListLinksResponse.class);
+        return restClient
+                .get()
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(ListLinksResponse.class);
     }
 
     @Override
     public void addChat(Long chatId) {
         LOGGER.info("Adding chat {}", chatId);
-        restClient.post()
-            .uri("/tg-chat/{id}", chatId)
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .accept(MediaType.APPLICATION_JSON)
-            .retrieve()
-            .toBodilessEntity();
+        restClient
+                .post()
+                .uri("/tg-chat/{id}", chatId)
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     @Override
     public void removeChat(Long chatId) {
         LOGGER.info("Removing chat {}", chatId);
-        restClient.delete()
-            .uri("/tg-chat/{id}", chatId)
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .accept(MediaType.APPLICATION_JSON)
-            .retrieve()
-            .toBodilessEntity();
+        restClient
+                .delete()
+                .uri("/tg-chat/{id}", chatId)
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .toBodilessEntity();
     }
 }

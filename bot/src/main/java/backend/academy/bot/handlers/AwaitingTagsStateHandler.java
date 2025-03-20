@@ -22,14 +22,13 @@ public class AwaitingTagsStateHandler implements IStateHandler {
 
     @Override
     public String handleState(Long chatId, EDialogState state, String message) {
-        List<String> tags = message.equalsIgnoreCase("/skip") || message.isBlank() ?
-            List.of() : List.of(message.split(" "));
+        List<String> tags =
+                message.equalsIgnoreCase("/skip") || message.isBlank() ? List.of() : List.of(message.split(" "));
 
         dialogStateService.setUserTrackingTags(chatId, tags);
         LOGGER.info("Tags {} are being tracked for chat {}", tags, chatId);
         dialogStateService.setState(chatId, EDialogState.AWAITING_FILTERS);
         LOGGER.info("State has been changed to AWAITING_FILTERS for chat {}", chatId);
         return state.getMessage();
-
     }
 }

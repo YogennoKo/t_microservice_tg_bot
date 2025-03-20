@@ -24,5 +24,4 @@ public class ChatMessageService implements IMessageService {
         }
         LOGGER.info("Message sent to chat {}: {}", chatId, text);
     }
-
 }

@@ -1,5 +1,9 @@
 package backend.academy.scrapper.clients;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,9 +13,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
 
 class GitHubClientTest {
     private GitHubClient gitHubClient;
@@ -44,8 +45,8 @@ class GitHubClientTest {
         when(responseMock.bodyToMono(String.class)).thenReturn(Mono.just(jsonResponse));
 
         StepVerifier.create(gitHubClient.getLastUpdate("https://github.com/user/repo"))
-            .expectNext(Instant.parse("2024-02-22T15:30:00Z"))
-            .verifyComplete();
+                .expectNext(Instant.parse("2024-02-22T15:30:00Z"))
+                .verifyComplete();
     }
 
     @Test
@@ -53,22 +54,22 @@ class GitHubClientTest {
         when(responseMock.bodyToMono(String.class)).thenReturn(Mono.just("{}"));
 
         StepVerifier.create(gitHubClient.getLastUpdate("https://github.com/user/repo"))
-            .verifyComplete();
+                .verifyComplete();
     }
 
     @Test
     void shouldReturnEmptyOnInvalidUrl() {
-        StepVerifier.create(gitHubClient.getLastUpdate("invalid-url"))
-            .verifyComplete();
+        StepVerifier.create(gitHubClient.getLastUpdate("invalid-url")).verifyComplete();
     }
 
     @Test
     void shouldReturnEmptyOnApiError() {
-        when(responseMock.bodyToMono(String.class)).thenReturn(Mono.error(new WebClientResponseException(
-            HttpStatus.NOT_FOUND.value(), "Not Found", null, null, null)));
+        when(responseMock.bodyToMono(String.class))
+                .thenReturn(Mono.error(
+                        new WebClientResponseException(HttpStatus.NOT_FOUND.value(), "Not Found", null, null, null)));
 
         StepVerifier.create(gitHubClient.getLastUpdate("https://github.com/user/repo"))
-            .expectError(WebClientResponseException.class)
-            .verify();
+                .expectError(WebClientResponseException.class)
+                .verify();
     }
 }

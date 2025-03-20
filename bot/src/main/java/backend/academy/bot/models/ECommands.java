@@ -10,8 +10,7 @@ public enum ECommands {
     LIST("/list", "Показать список отслеживаемых ссылок"),
     TRACK("/track", "Отслеживать ссылку"),
     UNTRACK("/untrack", "Прекратить отслеживание ссылки"),
-    CANCEL("/cancel", "Отменить текущее действие"),
-    ;
+    CANCEL("/cancel", "Текущее действие отменено");
 
     private final String command;
     private final String description;
@@ -26,12 +25,11 @@ public enum ECommands {
     }
 
     public static ECommands getCommandByText(String text) {
-        for (ECommands command : ECommands.values()) {
+        for (ECommands command : values()) {
             if (command.getCommand().equalsIgnoreCase(text)) {
                 return command;
             }
         }
         return null;
     }
-
 }

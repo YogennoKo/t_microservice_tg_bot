@@ -35,28 +35,29 @@ public class GitHubClient implements IClients {
 
         LOGGER.info("Fetching data from GitHub API for {}/{}", owner, repo);
 
-        return webClient.get()
-            .uri("/repos/{owner}/{repo}", owner, repo)
-            .retrieve()
-            .onStatus(HttpStatusCode::isError, response -> {
-                LOGGER.error("GitHub repository not found: {}/{}", owner, repo);
-                return Mono.error(new RuntimeException("Repository not found"));
-            })
-            .bodyToMono(String.class)
-            .doOnNext(json -> LOGGER.info("GitHub API response: {}", json))
-            .flatMap(json -> {
-                try {
-                    GitHubRepoResponse response = new ObjectMapper().readValue(json, GitHubRepoResponse.class);
-                    if (response.getUpdated_at() == null) {
-                        LOGGER.error("GitHub API response has null updated_at for {}/{}", owner, repo);
+        return webClient
+                .get()
+                .uri("/repos/{owner}/{repo}", owner, repo)
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, response -> {
+                    LOGGER.error("GitHub repository not found: {}/{}", owner, repo);
+                    return Mono.error(new RuntimeException("Repository not found"));
+                })
+                .bodyToMono(String.class)
+                .doOnNext(json -> LOGGER.info("GitHub API response: {}", json))
+                .flatMap(json -> {
+                    try {
+                        GitHubRepoResponse response = new ObjectMapper().readValue(json, GitHubRepoResponse.class);
+                        if (response.getUpdated_at() == null) {
+                            LOGGER.error("GitHub API response has null updated_at for {}/{}", owner, repo);
+                            return Mono.empty();
+                        }
+                        return Mono.just(Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())));
+                    } catch (Exception e) {
+                        LOGGER.error("Error parsing GitHub API response: {}", json, e);
                         return Mono.empty();
                     }
-                    return Mono.just(Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())));
-                } catch (Exception e) {
-                    LOGGER.error("Error parsing GitHub API response: {}", json, e);
-                    return Mono.empty();
-                }
-            });
+                });
     }
 
     @Override

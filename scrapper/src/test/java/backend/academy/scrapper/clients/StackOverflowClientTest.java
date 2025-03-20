@@ -1,5 +1,9 @@
 package backend.academy.scrapper.clients;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 import backend.academy.scrapper.models.StackOverflowQuestion;
 import backend.academy.scrapper.models.StackOverflowResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,9 +15,6 @@ import org.mockito.Mockito;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 class StackOverflowClientTest {
     private StackOverflowClient stackOverflowClient;
@@ -48,8 +49,8 @@ class StackOverflowClientTest {
         when(responseMock.bodyToMono(String.class)).thenReturn(Mono.just(jsonResponse));
 
         StepVerifier.create(stackOverflowClient.getLastUpdate("https://stackoverflow.com/questions/123456/title"))
-            .expectNext(Instant.ofEpochSecond(1700000000L))
-            .verifyComplete();
+                .expectNext(Instant.ofEpochSecond(1700000000L))
+                .verifyComplete();
     }
 
     @Test
@@ -57,13 +58,12 @@ class StackOverflowClientTest {
         when(responseMock.bodyToMono(String.class)).thenReturn(Mono.just("{\"items\":[]}"));
 
         StepVerifier.create(stackOverflowClient.getLastUpdate("https://stackoverflow.com/questions/123456/title"))
-            .expectError(RuntimeException.class)
-            .verify();
+                .expectError(RuntimeException.class)
+                .verify();
     }
 
     @Test
     void shouldReturnEmptyOnInvalidUrl() {
-        StepVerifier.create(stackOverflowClient.getLastUpdate("invalid-url"))
-            .verifyComplete();
+        StepVerifier.create(stackOverflowClient.getLastUpdate("invalid-url")).verifyComplete();
     }
 }

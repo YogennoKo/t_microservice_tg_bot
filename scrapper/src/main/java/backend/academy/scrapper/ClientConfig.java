@@ -17,4 +17,3 @@ public class ClientConfig {
         return WebClient.builder();
     }
 }
-

@@ -31,9 +31,10 @@ public class TelegramBotService {
     private final ExecutorService executorService;
     private final ChatMessageService messageService;
 
-    private final static String UNKNOWN_COMMAND = "Неизвестная команда, используйте /help для получения списка команд";
+    private static final String UNKNOWN_COMMAND = "Неизвестная команда, используйте /help для получения списка команд";
 
-    public TelegramBotService(TelegramBot bot, DialogStateService dialogStateService, ChatMessageService messageService) {
+    public TelegramBotService(
+            TelegramBot bot, DialogStateService dialogStateService, ChatMessageService messageService) {
         this.bot = bot;
         this.dialogStateService = dialogStateService;
         this.messageService = messageService;
@@ -45,10 +46,8 @@ public class TelegramBotService {
     }
 
     private void registerBotCommands(TelegramBot bot) {
-        bot.execute(new SetMyCommands(Arrays.stream(ECommands.values())
-            .map(ECommands::toBotCommand)
-            .toArray(BotCommand[]::new))
-        );
+        bot.execute(new SetMyCommands(
+                Arrays.stream(ECommands.values()).map(ECommands::toBotCommand).toArray(BotCommand[]::new)));
     }
 
     @PostConstruct
@@ -67,7 +66,7 @@ public class TelegramBotService {
                 String messageText = update.message().text();
 
                 CompletableFuture.supplyAsync(() -> processCommand(chatId, messageText), executorService)
-                    .thenAccept(response -> messageService.sendMessage(chatId, response));
+                        .thenAccept(response -> messageService.sendMessage(chatId, response));
             }
         }
     }
@@ -105,5 +104,4 @@ public class TelegramBotService {
             return trackHandler.handleCommand(chatId);
         }
     }
-
 }

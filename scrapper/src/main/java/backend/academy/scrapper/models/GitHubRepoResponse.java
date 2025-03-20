@@ -11,5 +11,5 @@ import lombok.Getter;
 public class GitHubRepoResponse {
 
     @JsonProperty("updated_at")
-    final private String updated_at;
+    private final String updated_at;
 }

@@ -34,5 +34,4 @@ public class UntrackCommandHandler implements ICommandHandler {
     public ECommands getCommand() {
         return ECommands.UNTRACK;
     }
-
 }

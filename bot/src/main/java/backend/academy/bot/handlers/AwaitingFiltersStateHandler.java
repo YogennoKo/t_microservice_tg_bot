@@ -26,8 +26,8 @@ public class AwaitingFiltersStateHandler implements IStateHandler {
 
     @Override
     public String handleState(Long chatId, EDialogState state, String message) {
-        List<String> filters = message.equalsIgnoreCase("/skip") || message.isBlank() ?
-            List.of() : List.of(message.split(" "));
+        List<String> filters =
+                message.equalsIgnoreCase("/skip") || message.isBlank() ? List.of() : List.of(message.split(" "));
 
         dialogStateService.setUserTrackingFilters(chatId, filters);
         LOGGER.info("Filters {} are being tracked for chat {}", filters, chatId);
@@ -47,5 +47,4 @@ public class AwaitingFiltersStateHandler implements IStateHandler {
         LOGGER.info("Link has been tracked for chat {}", chatId);
         return state.getMessage();
     }
-
 }

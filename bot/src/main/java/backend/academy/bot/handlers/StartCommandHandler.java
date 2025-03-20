@@ -16,8 +16,8 @@ public class StartCommandHandler implements ICommandHandler {
     @Override
     public String handleCommand(Long chatId) {
         botService.addChat(chatId);
-        return "Привет! Я бот, который поможет вам отслеживать активность на GitHub и Stack Overflow. " +
-            "Для начала работы добавьте ссылку на репозиторий или вопрос.";
+        return "Привет! Я бот, который поможет вам отслеживать активность на GitHub и Stack Overflow. "
+                + "Для начала работы добавьте ссылку на репозиторий или вопрос.";
     }
 
     @Override

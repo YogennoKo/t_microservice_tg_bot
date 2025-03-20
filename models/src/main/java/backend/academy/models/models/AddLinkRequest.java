@@ -7,14 +7,14 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AddLinkRequest extends LinkRequest {
+
     private List<String> filters;
+
     private List<String> tags;
 
-    public AddLinkRequest(String link, List<String> filters, List<String> tags) {
+    public AddLinkRequest(String link, List<String> filtersList, List<String> tagsList) {
         super(link);
-        this.filters = filters;
-        this.tags = tags;
+        this.filters = filtersList;
+        this.tags = tagsList;
     }
 }
-
-

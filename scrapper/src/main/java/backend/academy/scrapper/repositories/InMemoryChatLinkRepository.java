@@ -26,43 +26,45 @@ public class InMemoryChatLinkRepository implements IChatLinkRepository {
     @Override
     public List<Long> getTrackedLinks(Long chatId) {
         LOGGER.info("Getting tracked links for chat {}", chatId);
-        return chatLinks.getOrDefault(chatId, Collections.emptySet())
-            .stream().map(ChatLink::getLinkId)
-            .toList();
+        return chatLinks.getOrDefault(chatId, Collections.emptySet()).stream()
+                .map(ChatLink::getLinkId)
+                .toList();
     }
 
     @Override
     public List<String> getTags(Long chatId, Long linkId) {
         LOGGER.info("Getting tags for chat {} and link {}", chatId, linkId);
         return chatLinks.getOrDefault(chatId, Collections.emptySet()).stream()
-            .filter(link -> link.getLinkId().equals(linkId))
-            .findFirst()
-            .map(ChatLink::getTags)
-            .orElse(List.of());
+                .filter(link -> link.getLinkId().equals(linkId))
+                .findFirst()
+                .map(ChatLink::getTags)
+                .orElse(List.of());
     }
 
     @Override
     public List<String> getFilters(Long chatId, Long linkId) {
         LOGGER.info("Getting filters for chat {} and link {}", chatId, linkId);
         return chatLinks.getOrDefault(chatId, Collections.emptySet()).stream()
-            .filter(link -> link.getLinkId().equals(linkId))
-            .findFirst()
-            .map(ChatLink::getFilters)
-            .orElse(List.of());
+                .filter(link -> link.getLinkId().equals(linkId))
+                .findFirst()
+                .map(ChatLink::getFilters)
+                .orElse(List.of());
     }
 
     @Override
     public boolean removeTracking(Long chatId, Long linkId) {
         LOGGER.info("Removing tracking for chat {} and link {}", chatId, linkId);
-        return chatLinks.containsKey(chatId) && chatLinks.get(chatId).removeIf(link -> link.getLinkId().equals(linkId));
+        return chatLinks.containsKey(chatId)
+                && chatLinks.get(chatId).removeIf(link -> link.getLinkId().equals(linkId));
     }
 
     @Override
     public List<Long> getChatIdsByLinkId(Long linkId) {
         LOGGER.info("Getting chat ids by link id {}", linkId);
         return chatLinks.entrySet().stream()
-            .filter(entry -> entry.getValue().stream().anyMatch(link -> link.getLinkId().equals(linkId)))
-            .map(Map.Entry::getKey)
-            .toList();
+                .filter(entry -> entry.getValue().stream()
+                        .anyMatch(link -> link.getLinkId().equals(linkId)))
+                .map(Map.Entry::getKey)
+                .toList();
     }
 }

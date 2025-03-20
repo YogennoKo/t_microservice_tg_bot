@@ -6,5 +6,5 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public class StackOverflowQuestion {
-    final private long last_activity_date;
+    private final long last_activity_date;
 }

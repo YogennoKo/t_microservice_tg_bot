@@ -12,12 +12,9 @@ public enum EDialogState {
     AWAITING_UNTRACKED_LINK("Ссылка удалена из отслеживания!"),
     IDLE_UNTRACKED("Введите ссылку для удаления из отслеживания:");
 
-
     private final String message;
 
     EDialogState(String message) {
         this.message = message;
     }
-
-
 }

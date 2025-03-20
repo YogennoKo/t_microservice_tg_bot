@@ -28,10 +28,17 @@ public class AwaitingLinkUntrackStateHandler implements IStateHandler {
             LOGGER.info("Invalid URL: {}", message);
             return "Ошибка: введите корректную ссылку на GitHub или Stack Overflow.";
         }
-        botService.untrackLink(chatId, new RemoveLinkRequest(message));
-        LOGGER.info("Link {} has been untracked for chat {}", message, chatId);
-        dialogStateService.clear(chatId);
-        LOGGER.info("State has been cleared for chat {}", chatId);
-        return state.getMessage();
+
+        String result = botService.untrackLink(chatId, new RemoveLinkRequest(message));
+        if (result.isEmpty()) {
+            LOGGER.info("Link {} has been untracked for chat {}", message, chatId);
+            dialogStateService.clear(chatId);
+            LOGGER.info("State has been cleared for chat {}", chatId);
+            return state.getMessage();
+        } else {
+            LOGGER.error("Failed to untrack link {} for chat {}: {}", message, chatId, result);
+            dialogStateService.clear(chatId);
+            return "Ошибка: не удалось удалить ссылку. " + result;
+        }
     }
 }

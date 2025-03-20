@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping
 public class UpdateController {
 
-    private final static Logger LOGGER = LoggerFactory.getLogger(UpdateController.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(UpdateController.class);
     private final IMessageService messageService;
 
     public UpdateController(IMessageService messageService) {
@@ -40,5 +40,4 @@ public class UpdateController {
         }
         return ResponseEntity.ok().build();
     }
-
 }

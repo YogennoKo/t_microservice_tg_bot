@@ -1,21 +1,23 @@
 package backend.academy.models.models;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.List;
-
 @AllArgsConstructor
 @Getter
-public class LinkUpdate {
-    final private Long id;
-    final private String url;
-    final private String description;
-    final private List<Long> tgChatIds;
+public final class LinkUpdate {
+
+    private final Long id;
+
+    private final String url;
+
+    private final String description;
+
+    private final List<Long> tgChatIds;
 
     @Override
     public String toString() {
-        return "Ссылка " + url + " обновлена!\n" +
-                "Описание: " + description;
+        return "Ссылка " + url + " обновлена!\n" + "Описание: " + description;
     }
 }

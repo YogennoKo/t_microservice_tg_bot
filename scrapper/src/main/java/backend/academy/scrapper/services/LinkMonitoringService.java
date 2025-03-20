@@ -15,15 +15,14 @@ import reactor.core.publisher.Mono;
 @Service
 public class LinkMonitoringService {
 
-    private final static Logger LOGGER = LoggerFactory.getLogger(LinkMonitoringService.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(LinkMonitoringService.class);
     private final ILinkRepository linkRepository;
     private final LinkUpdateNotifier linkUpdateNotifier;
     private final List<IClients> updateCheckers;
 
-
     @Autowired
-    public LinkMonitoringService(ILinkRepository linkRepository, LinkUpdateNotifier linkUpdateNotifier,
-                                 List<IClients> updateCheckers) {
+    public LinkMonitoringService(
+            ILinkRepository linkRepository, LinkUpdateNotifier linkUpdateNotifier, List<IClients> updateCheckers) {
         this.linkRepository = linkRepository;
         this.linkUpdateNotifier = linkUpdateNotifier;
         this.updateCheckers = updateCheckers;
@@ -35,27 +34,27 @@ public class LinkMonitoringService {
         List<Link> links = linkRepository.getAllLinks();
         for (Link link : links) {
             getLastUpdated(link.getUrl())
-                .filter(updatedAt -> updatedAt.isAfter(link.getLastChecked()))
-                .doOnNext(updatedAt -> {
-                    linkUpdateNotifier.notify(link.getId());
-                    linkRepository.updateLastChecked(link.getId(), Instant.now());
-                })
-                .onErrorResume(e -> {
-                    LOGGER.warn("Removing invalid link: {}", link.getUrl());
-                    linkUpdateNotifier.notifyBrokenLink(link.getId());
-                    linkRepository.cascadeRemoveLink(link.getId());
-                    return Mono.empty();
-                })
-                .subscribe();
+                    .filter(updatedAt -> updatedAt.isAfter(link.getLastChecked()))
+                    .doOnNext(updatedAt -> {
+                        linkUpdateNotifier.notify(link.getId());
+                        linkRepository.updateLastChecked(link.getId(), Instant.now());
+                    })
+                    .onErrorResume(e -> {
+                        LOGGER.warn("Removing invalid link: {}", link.getUrl());
+                        linkUpdateNotifier.notifyBrokenLink(link.getId());
+                        linkRepository.cascadeRemoveLink(link.getId());
+                        return Mono.empty();
+                    })
+                    .subscribe();
         }
     }
 
     private Mono<Instant> getLastUpdated(String url) {
         LOGGER.info("Checking for updates for {}", url);
         return updateCheckers.stream()
-            .filter(checker -> checker.supports(url))
-            .findFirst()
-            .map(checker -> checker.getLastUpdate(url))
-            .orElse(Mono.empty());
+                .filter(checker -> checker.supports(url))
+                .findFirst()
+                .map(checker -> checker.getLastUpdate(url))
+                .orElse(Mono.empty());
     }
 }

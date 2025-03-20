@@ -9,5 +9,5 @@ import lombok.Getter;
 @Getter
 public class StackOverflowResponse {
     @JsonProperty("items")
-    final private List<StackOverflowQuestion> questions;
+    private final List<StackOverflowQuestion> questions;
 }

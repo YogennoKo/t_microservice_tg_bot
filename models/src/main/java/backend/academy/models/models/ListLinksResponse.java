@@ -8,9 +8,10 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 @Setter
-public class ListLinksResponse {
-    final private List<LinkResponse> links;
-    final private int size;
+public final class ListLinksResponse {
+
+    private final List<LinkResponse> links;
+    private final int size;
 
     @Override
     public String toString() {

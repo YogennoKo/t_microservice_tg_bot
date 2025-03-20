@@ -1,7 +1,7 @@
 package backend.academy.scrapper.clients;
 
-import reactor.core.publisher.Mono;
 import java.time.Instant;
+import reactor.core.publisher.Mono;
 
 public interface IClients {
 
