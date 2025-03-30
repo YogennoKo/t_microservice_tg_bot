@@ -45,12 +45,6 @@ public class OrmLinkService implements ILinkService {
     }
 
     @Override
-    public List<Link> getAllLinks() {
-        LOGGER.info("Getting all links");
-        return ormLinkRepository.findAll();
-    }
-
-    @Override
     public Optional<Link> getLink(Long id) {
         LOGGER.info("Getting link by id {}", id);
         return ormLinkRepository.findById(id);
@@ -67,8 +61,7 @@ public class OrmLinkService implements ILinkService {
     @Transactional(readOnly = true)
     public List<Link> getLinksBatch(int offset, int limit) {
         LOGGER.info("Getting links batch from offset {} with limit {}", offset, limit);
-        return ormLinkRepository.findNextBatch(offset, limit,
-            Instant.now().minus(2, ChronoUnit.MINUTES));
+        return ormLinkRepository.findNextBatch(offset, limit, Instant.now().minus(2, ChronoUnit.MINUTES));
     }
 
     @Override

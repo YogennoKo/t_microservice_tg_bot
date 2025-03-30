@@ -26,7 +26,7 @@ spring:
 
 monitoring:
   batch-size: ${BATCH_SIZE:100}
-  update-check-delay-millis: ${UPDATE_CHECK_DELAY_MILLIS:600000}
+  update-check-delay-millis: ${UPDATE_CHECK_DELAY_MILLIS:600}
   thread-count: ${THREAD_COUNT:4}
 
 logging:

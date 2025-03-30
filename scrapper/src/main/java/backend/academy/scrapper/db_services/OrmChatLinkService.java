@@ -27,9 +27,10 @@ public class OrmChatLinkService implements IChatLinkService {
     private final OrmLinkRepository linkRepository;
 
     @Autowired
-    public OrmChatLinkService(OrmChatLinkRepository chatLinkRepository,
-                              OrmChatRepository chatRepository,
-                              OrmLinkRepository linkRepository) {
+    public OrmChatLinkService(
+            OrmChatLinkRepository chatLinkRepository,
+            OrmChatRepository chatRepository,
+            OrmLinkRepository linkRepository) {
         this.chatLinkRepository = chatLinkRepository;
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
@@ -40,54 +41,45 @@ public class OrmChatLinkService implements IChatLinkService {
     @Transactional
     public void addTracking(Long chatId, Long linkId, List<String> tags, List<String> filters) {
         LOGGER.info("Adding tracking for chat {} and link {}", chatId, linkId);
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new RuntimeException("Chat not found"));
-        Link link = linkRepository.findById(linkId)
-                .orElseThrow(() -> new RuntimeException("Link not found"));
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
 
         ChatLink chatLink = new ChatLink(chat, link, tags, filters);
         chatLinkRepository.save(chatLink);
-
     }
 
     @Override
     public List<Long> getTrackedLinks(Long chatId) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new RuntimeException("Chat not found"));
-        return chatLinkRepository.findByChat(chat)
-                .stream()
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        return chatLinkRepository.findByChat(chat).stream()
                 .map(chatLink -> chatLink.getLink().getLinkId())
                 .toList();
     }
 
     @Override
     public List<Long> getChatIdsByLinkId(Long linkId) {
-        Link link = linkRepository.findById(linkId)
-                .orElseThrow(() -> new RuntimeException("Link not found"));
-        return chatLinkRepository.findByLink(link)
-                .stream()
+        Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
+        return chatLinkRepository.findByLink(link).stream()
                 .map(chatLink -> chatLink.getChat().getChatId())
                 .toList();
     }
 
     @Override
     public List<String> getTags(Long chatId, Long linkId) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new RuntimeException("Chat not found"));
-        Link link = linkRepository.findById(linkId)
-                .orElseThrow(() -> new RuntimeException("Link not found"));
-        return chatLinkRepository.findByChatAndLink(chat, link)
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
+        return chatLinkRepository
+                .findByChatAndLink(chat, link)
                 .map(ChatLink::getTags)
                 .orElseThrow(() -> new RuntimeException("ChatLink not found"));
     }
 
     @Override
     public List<String> getFilters(Long chatId, Long linkId) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new RuntimeException("Chat not found"));
-        Link link = linkRepository.findById(linkId)
-                .orElseThrow(() -> new RuntimeException("Link not found"));
-        return chatLinkRepository.findByChatAndLink(chat, link)
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
+        return chatLinkRepository
+                .findByChatAndLink(chat, link)
                 .map(ChatLink::getFilters)
                 .orElseThrow(() -> new RuntimeException("ChatLink not found"));
     }
@@ -96,8 +88,7 @@ public class OrmChatLinkService implements IChatLinkService {
     @Modifying
     @Transactional
     public Mono<Void> deleteAllByLink(Long linkId) {
-        Link link = linkRepository.findById(linkId)
-                .orElseThrow(() -> new RuntimeException("Link not found"));
+        Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
         chatLinkRepository.deleteByLink(link);
         return null;
     }
@@ -105,22 +96,23 @@ public class OrmChatLinkService implements IChatLinkService {
     @Override
     @Transactional
     public boolean removeTracking(Long chatId, Long linkId) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new RuntimeException("Chat not found"));
-        Link link = linkRepository.findById(linkId)
-                .orElseThrow(() -> new RuntimeException("Link not found"));
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
 
-        return chatLinkRepository.findByChatAndLink(chat, link)
+        return chatLinkRepository
+                .findByChatAndLink(chat, link)
                 .map(chatLink -> {
                     try {
                         chatLinkRepository.delete(chatLink);
                         return true;
                     } catch (ObjectOptimisticLockingFailureException e) {
-                        LOGGER.warn("Optimistic locking failure while deleting ChatLink for chat {} and link {}", chatId, linkId);
+                        LOGGER.warn(
+                                "Optimistic locking failure while deleting ChatLink for chat {} and link {}",
+                                chatId,
+                                linkId);
                         return false;
                     }
                 })
                 .orElse(false);
     }
-
 }

@@ -14,9 +14,9 @@ public class JdbcChatRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void save(Long chatId) {
-        String sql = "INSERT INTO chats (chat_id) VALUES (?)";
-        jdbcTemplate.update(sql, chatId);
+    public void save(Long chatId, Boolean active) {
+        String sql = "INSERT INTO chats (chat_id, active) VALUES (?, ?)";
+        jdbcTemplate.update(sql, chatId, active);
     }
 
     public boolean exists(Long chatId) {
@@ -30,4 +30,3 @@ public class JdbcChatRepository {
         jdbcTemplate.update(sql, chatId);
     }
 }
-

@@ -59,7 +59,7 @@ public class JdbcLinkRepository {
 
     public void updateLastChecked(Long id, Instant now) {
         String sql = "UPDATE links SET last_checked = ? WHERE link_id = ?";
-        jdbcTemplate.update(sql, now, id);
+        jdbcTemplate.update(sql, Timestamp.from(now), id);
     }
 
     public void deleteById(Long id) {

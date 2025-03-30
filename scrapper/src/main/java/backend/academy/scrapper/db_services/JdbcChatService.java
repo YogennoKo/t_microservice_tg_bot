@@ -21,7 +21,7 @@ public class JdbcChatService implements IChatService {
 
     @Override
     public void addChat(Long chatId) {
-        chatRepository.save(chatId);
+        chatRepository.save(chatId, true);
         LOGGER.info("Added chat {}", chatId);
     }
 
@@ -37,4 +37,3 @@ public class JdbcChatService implements IChatService {
         LOGGER.info("Removed chat {}", chatId);
     }
 }
-

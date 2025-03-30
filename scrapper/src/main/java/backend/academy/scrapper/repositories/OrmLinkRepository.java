@@ -12,10 +12,10 @@ import org.springframework.stereotype.Repository;
 public interface OrmLinkRepository extends JpaRepository<Link, Long> {
     Link getByUrl(String url);
 
-    @Query(value =
-        "SELECT * FROM links WHERE last_checked < :threshold ORDER BY last_checked ASC OFFSET :offset LIMIT :limit",
-        nativeQuery = true)
-    List<Link> findNextBatch(@Param("offset") int offset, @Param("limit") int limit, @Param("threshold") Instant threshold);
-
-
+    @Query(
+            value =
+                    "SELECT * FROM links WHERE last_checked < :threshold ORDER BY last_checked ASC OFFSET :offset LIMIT :limit",
+            nativeQuery = true)
+    List<Link> findNextBatch(
+            @Param("offset") int offset, @Param("limit") int limit, @Param("threshold") Instant threshold);
 }

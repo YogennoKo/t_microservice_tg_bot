@@ -14,4 +14,3 @@ public class MonitoringConfig {
     private long updateCheckDelayMillis;
     private int threadCount;
 }
-

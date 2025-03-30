@@ -1,16 +1,14 @@
 package backend.academy.scrapper.db_services;
 
 import backend.academy.scrapper.models.Link;
-import reactor.core.publisher.Mono;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import reactor.core.publisher.Mono;
 
 public interface ILinkService {
 
     Link addLink(String url);
-
-    List<Link> getAllLinks();
 
     Optional<Link> getLink(Long id);
 

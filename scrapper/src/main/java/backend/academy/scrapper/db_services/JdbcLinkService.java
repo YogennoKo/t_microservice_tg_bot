@@ -35,12 +35,6 @@ public class JdbcLinkService implements ILinkService {
     }
 
     @Override
-    public List<Link> getAllLinks() {
-        LOGGER.info("Getting all links");
-        return jdbcLinkRepository.findAll();
-    }
-
-    @Override
     public Optional<Link> getLink(Long id) {
         LOGGER.info("Getting link by id {}", id);
         return jdbcLinkRepository.findById(id);

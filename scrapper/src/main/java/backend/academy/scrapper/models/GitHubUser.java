@@ -13,4 +13,3 @@ public class GitHubUser {
     @JsonProperty("login")
     private final String login;
 }
-

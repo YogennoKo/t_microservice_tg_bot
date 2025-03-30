@@ -1,9 +1,9 @@
 package backend.academy.scrapper.db_services;
 
+import java.util.List;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
-import java.util.List;
 
 public interface IChatLinkService {
     void addTracking(Long chatId, Long linkId, List<String> tags, List<String> filters);

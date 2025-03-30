@@ -69,4 +69,3 @@ public class JdbcChatLinkRepository {
         return jdbcTemplate.update("DELETE FROM chat_links WHERE chat_id = ? AND link_id = ?", chatId, linkId) > 0;
     }
 }
-

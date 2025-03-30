@@ -15,7 +15,6 @@ public class ChatLinkId implements Serializable {
     private Long chat;
     private Long link;
 
-
     @Override
     public int hashCode() {
         return Objects.hash(chat, link);

@@ -28,6 +28,7 @@ public class OrmChatService implements IChatService {
     public void addChat(Long chatId) {
         Chat chat = new Chat();
         chat.setChatId(chatId);
+        chat.setActive(true);
         ormChatRepository.save(chat);
         LOGGER.info("Added chat {}", chatId);
     }

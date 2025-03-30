@@ -10,15 +10,15 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import java.util.List;
+import java.util.Objects;
 import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.proxy.HibernateProxy;
 
 @Entity
 @Table(name = "chat_links")
@@ -26,7 +26,6 @@ import org.hibernate.annotations.OnDeleteAction;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(of = {"chat", "link"})
 @IdClass(ChatLinkId.class)
 public class ChatLink {
 
@@ -41,28 +40,41 @@ public class ChatLink {
     private Link link;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "chat_link_tags", joinColumns = {
-        @JoinColumn(name = "chat_id"), @JoinColumn(name = "link_id")
-    })
+    @CollectionTable(
+            name = "chat_link_tags",
+            joinColumns = {@JoinColumn(name = "chat_id"), @JoinColumn(name = "link_id")})
     @Column(name = "tag")
     @OnDelete(action = OnDeleteAction.CASCADE)
     private List<String> tags;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "chat_link_filters", joinColumns = {
-        @JoinColumn(name = "chat_id"), @JoinColumn(name = "link_id")
-    })
+    @CollectionTable(
+            name = "chat_link_filters",
+            joinColumns = {@JoinColumn(name = "chat_id"), @JoinColumn(name = "link_id")})
     @Column(name = "filter")
     @OnDelete(action = OnDeleteAction.CASCADE)
     private List<String> filters;
 
-    @Version
-    private Long version;
+    @Override
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        Class<?> oEffectiveClass = o instanceof HibernateProxy
+                ? ((HibernateProxy) o).getHibernateLazyInitializer().getPersistentClass()
+                : o.getClass();
+        Class<?> thisEffectiveClass = this instanceof HibernateProxy
+                ? ((HibernateProxy) this).getHibernateLazyInitializer().getPersistentClass()
+                : this.getClass();
+        if (thisEffectiveClass != oEffectiveClass) return false;
+        ChatLink chatLink = (ChatLink) o;
+        return getChat() != null
+                && Objects.equals(getChat(), chatLink.getChat())
+                && getLink() != null
+                && Objects.equals(getLink(), chatLink.getLink());
+    }
 
-    public ChatLink(Chat chat, Link link, List<String> tags, List<String> filters) {
-        this.chat = chat;
-        this.link = link;
-        this.tags = tags;
-        this.filters = filters;
+    @Override
+    public final int hashCode() {
+        return Objects.hash(chat, link);
     }
 }

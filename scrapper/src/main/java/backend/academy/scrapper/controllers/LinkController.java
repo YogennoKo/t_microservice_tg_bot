@@ -4,10 +4,10 @@ import backend.academy.models.models.AddLinkRequest;
 import backend.academy.models.models.LinkResponse;
 import backend.academy.models.models.ListLinksResponse;
 import backend.academy.models.models.RemoveLinkRequest;
-import backend.academy.scrapper.models.Link;
 import backend.academy.scrapper.db_services.IChatLinkService;
 import backend.academy.scrapper.db_services.IChatService;
 import backend.academy.scrapper.db_services.ILinkService;
+import backend.academy.scrapper.models.Link;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.http.MediaType;
@@ -27,8 +27,7 @@ public class LinkController {
     private final ILinkService linkService;
     private final IChatLinkService chatLinkService;
 
-    public LinkController(
-        IChatService chatService, ILinkService linkService, IChatLinkService chatLinkService) {
+    public LinkController(IChatService chatService, ILinkService linkService, IChatLinkService chatLinkService) {
         this.chatService = chatService;
         this.linkService = linkService;
         this.chatLinkService = chatLinkService;
