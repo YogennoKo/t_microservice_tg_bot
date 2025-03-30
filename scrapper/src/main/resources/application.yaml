@@ -4,6 +4,7 @@ app:
     key: ${SO_TOKEN_KEY}
     access-token: ${SO_ACCESS_TOKEN}
   bot-url: ${BOT_URL:http://localhost:8080} # env variable
+  access-type: ${ACCESS_TYPE:ORM}
 
 spring:
   application:
@@ -11,14 +12,22 @@ spring:
   config:
     import: optional:file:.env[.properties]
   liquibase:
+    change-log: migrations/db/changelog/master.yaml
     enabled: false
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     open-in-view: false
+    show-sql: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/scrapper_db
+    username: postgres
+    password: postgres
 
-
-
+monitoring:
+  batch-size: ${BATCH_SIZE:100}
+  update-check-delay-millis: ${UPDATE_CHECK_DELAY_MILLIS:600000}
+  thread-count: ${THREAD_COUNT:4}
 
 logging:
   structured:

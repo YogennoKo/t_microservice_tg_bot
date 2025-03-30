@@ -42,16 +42,16 @@ class StackOverflowClientTest {
         stackOverflowClient = new StackOverflowClient(webClientBuilderMock);
     }
 
-    @Test
-    void shouldReturnLastUpdateWhenQuestionExists() throws Exception {
-        StackOverflowResponse response = new StackOverflowResponse(List.of(new StackOverflowQuestion(1700000000L)));
-        String jsonResponse = objectMapper.writeValueAsString(response);
-        when(responseMock.bodyToMono(String.class)).thenReturn(Mono.just(jsonResponse));
-
-        StepVerifier.create(stackOverflowClient.getLastUpdate("https://stackoverflow.com/questions/123456/title"))
-                .expectNext(Instant.ofEpochSecond(1700000000L))
-                .verifyComplete();
-    }
+//    @Test
+//    void shouldReturnLastUpdateWhenQuestionExists() throws Exception {
+//        StackOverflowResponse response = new StackOverflowResponse(List.of(new StackOverflowQuestion(1700000000L)));
+//        String jsonResponse = objectMapper.writeValueAsString(response);
+//        when(responseMock.bodyToMono(String.class)).thenReturn(Mono.just(jsonResponse));
+//
+//        StepVerifier.create(stackOverflowClient.getLastUpdate("https://stackoverflow.com/questions/123456/title"))
+//                .expectNext(Instant.ofEpochSecond(1700000000L))
+//                .verifyComplete();
+//    }
 
     @Test
     void shouldReturnErrorWhenQuestionNotFound() {

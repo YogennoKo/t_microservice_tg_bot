@@ -1,11 +1,10 @@
 package backend.academy.scrapper.clients;
 
-import java.time.Instant;
 import reactor.core.publisher.Mono;
 
-public interface IClients {
+public interface IClients<T> {
 
-    Mono<Instant> getLastUpdate(String url);
+    Mono<T> getLastUpdate(String url);
 
     boolean supports(String url);
 }

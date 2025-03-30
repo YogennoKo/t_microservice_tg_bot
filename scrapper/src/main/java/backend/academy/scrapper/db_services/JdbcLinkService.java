@@ -1,0 +1,72 @@
+package backend.academy.scrapper.db_services;
+
+import backend.academy.scrapper.models.Link;
+import backend.academy.scrapper.repositories.JdbcLinkRepository;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+
+@Service
+@ConditionalOnProperty(name = "access-type", havingValue = "SQL")
+public class JdbcLinkService implements ILinkService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(JdbcLinkService.class);
+    private final JdbcLinkRepository jdbcLinkRepository;
+
+    @Autowired
+    public JdbcLinkService(JdbcLinkRepository jdbcLinkRepository) {
+        this.jdbcLinkRepository = jdbcLinkRepository;
+    }
+
+    @Override
+    public Link addLink(String url) {
+        LOGGER.info("Adding link {}", url);
+        return jdbcLinkRepository.getByUrl(url).orElseGet(() -> {
+            Link newLink = new Link();
+            newLink.setUrl(url);
+            newLink.setLastChecked(Instant.now());
+            return jdbcLinkRepository.save(newLink);
+        });
+    }
+
+    @Override
+    public List<Link> getAllLinks() {
+        LOGGER.info("Getting all links");
+        return jdbcLinkRepository.findAll();
+    }
+
+    @Override
+    public Optional<Link> getLink(Long id) {
+        LOGGER.info("Getting link by id {}", id);
+        return jdbcLinkRepository.findById(id);
+    }
+
+    @Override
+    public Optional<Long> getLinkIdByUrl(String url) {
+        LOGGER.info("Getting link id by url {}", url);
+        return jdbcLinkRepository.getLinkIdByUrl(url);
+    }
+
+    @Override
+    public List<Link> getLinksBatch(int offset, int limit) {
+        LOGGER.info("Getting links batch from offset {} with limit {}", offset, limit);
+        return jdbcLinkRepository.findNextBatch(offset, limit);
+    }
+
+    @Override
+    public Mono<Void> updateLastChecked(Long id, Instant now) {
+        LOGGER.info("Updating last checked for link {}", id);
+        return Mono.fromRunnable(() -> jdbcLinkRepository.updateLastChecked(id, now));
+    }
+
+    @Override
+    public void removeLink(Long id) {
+        jdbcLinkRepository.deleteById(id);
+        LOGGER.info("Removed link {}", id);
+    }
+}

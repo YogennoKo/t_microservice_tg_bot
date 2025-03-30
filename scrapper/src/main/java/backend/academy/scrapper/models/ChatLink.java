@@ -1,0 +1,68 @@
+package backend.academy.scrapper.models;
+
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+@Entity
+@Table(name = "chat_links")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(of = {"chat", "link"})
+@IdClass(ChatLinkId.class)
+public class ChatLink {
+
+    @Id
+    @ManyToOne()
+    @JoinColumn(name = "chat_id", nullable = false)
+    private Chat chat;
+
+    @Id
+    @ManyToOne()
+    @JoinColumn(name = "link_id", nullable = false)
+    private Link link;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "chat_link_tags", joinColumns = {
+        @JoinColumn(name = "chat_id"), @JoinColumn(name = "link_id")
+    })
+    @Column(name = "tag")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private List<String> tags;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "chat_link_filters", joinColumns = {
+        @JoinColumn(name = "chat_id"), @JoinColumn(name = "link_id")
+    })
+    @Column(name = "filter")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private List<String> filters;
+
+    @Version
+    private Long version;
+
+    public ChatLink(Chat chat, Link link, List<String> tags, List<String> filters) {
+        this.chat = chat;
+        this.link = link;
+        this.tags = tags;
+        this.filters = filters;
+    }
+}

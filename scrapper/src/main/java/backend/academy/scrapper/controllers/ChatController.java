@@ -1,6 +1,6 @@
 package backend.academy.scrapper.controllers;
 
-import backend.academy.scrapper.repositories.IChatRepository;
+import backend.academy.scrapper.db_services.IChatService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/tg-chat")
 public class ChatController {
-    private final IChatRepository chatRepository;
+    private final IChatService chatRepository;
 
-    public ChatController(IChatRepository chatRepository) {
+    public ChatController(IChatService chatRepository) {
         this.chatRepository = chatRepository;
     }
 

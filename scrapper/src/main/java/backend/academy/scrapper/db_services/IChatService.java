@@ -1,6 +1,6 @@
-package backend.academy.scrapper.repositories;
+package backend.academy.scrapper.db_services;
 
-public interface IChatRepository {
+public interface IChatService {
     void addChat(Long chatId);
 
     boolean exists(Long chatId);
