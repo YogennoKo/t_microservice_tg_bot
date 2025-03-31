@@ -16,23 +16,23 @@ services:
       - postgres_network
     restart: always
 
-#  liquibase-migrations:
-#    container_name: migrations
-#    image: liquibase/liquibase:4.29
-#    depends_on:
-#      - postgres
-#    command: >
-#      --searchPath=/changesets
-#      --changeLogFile=/db/changelog/master.yaml
-#      --driver=org.postgresql.Driver
-#      --url=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-#      --username=${POSTGRES_USER}
-#      --password=${POSTGRES_PASSWORD}
-#      update
-#    volumes:
-#      - ./migrations:/changesets
-#    networks:
-#      - postgres_network
+  liquibase-migrations:
+    container_name: migrations
+    image: liquibase/liquibase:4.29
+    depends_on:
+      - postgres
+    command: >
+      --searchPath=/changesets
+      --changeLogFile=/db/changelog/master.yaml
+      --driver=org.postgresql.Driver
+      --url=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      --username=${POSTGRES_USER}
+      --password=${POSTGRES_PASSWORD}
+      update
+    volumes:
+      - ./migrations:/changesets
+    networks:
+      - postgres_network
 
 volumes:
   postgres_data:

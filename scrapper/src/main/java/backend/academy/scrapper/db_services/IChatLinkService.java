@@ -1,8 +1,6 @@
 package backend.academy.scrapper.db_services;
 
 import java.util.List;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 public interface IChatLinkService {
@@ -10,8 +8,6 @@ public interface IChatLinkService {
 
     List<Long> getTrackedLinks(Long chatId);
 
-    @Modifying
-    @Transactional
     Mono<Void> deleteAllByLink(Long linkId);
 
     boolean removeTracking(Long chatId, Long linkId);

@@ -10,6 +10,7 @@ import backend.academy.scrapper.db_services.ILinkService;
 import backend.academy.scrapper.models.Link;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,6 +28,7 @@ public class LinkController {
     private final ILinkService linkService;
     private final IChatLinkService chatLinkService;
 
+    @Autowired
     public LinkController(IChatService chatService, ILinkService linkService, IChatLinkService chatLinkService) {
         this.chatService = chatService;
         this.linkService = linkService;

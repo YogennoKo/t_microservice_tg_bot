@@ -1,6 +1,7 @@
 package backend.academy.scrapper.controllers;
 
 import backend.academy.scrapper.db_services.IChatService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,10 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/tg-chat")
 public class ChatController {
-    private final IChatService chatRepository;
 
-    public ChatController(IChatService chatRepository) {
-        this.chatRepository = chatRepository;
+    private final IChatService chatService;
+
+    @Autowired
+    public ChatController(IChatService chatService) {
+        this.chatService = chatService;
     }
 
     @PostMapping("/{id}")
@@ -22,17 +25,17 @@ public class ChatController {
         if (id <= 0) {
             throw new IllegalArgumentException("Некорректный ID");
         }
-        chatRepository.addChat(id);
+        chatService.addChat(id);
         System.out.println("Chat registered: " + id);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteChat(@PathVariable Long id) {
-        if (!chatRepository.exists(id)) {
+        if (!chatService.exists(id)) {
             throw new IllegalStateException("Чат не найден");
         }
-        chatRepository.removeChat(id);
+        chatService.removeChat(id);
         return ResponseEntity.ok().build();
     }
 }
