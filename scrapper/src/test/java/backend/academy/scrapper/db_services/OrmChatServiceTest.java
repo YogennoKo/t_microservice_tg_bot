@@ -1,0 +1,94 @@
+package backend.academy.scrapper.db_services;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import backend.academy.scrapper.repositories.OrmChatRepository;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest
+@Testcontainers
+@TestPropertySource(properties = "access-type=ORM")
+class OrmChatServiceTest {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15");
+
+    @Autowired
+    private OrmChatService ormChatService;
+
+    @Autowired
+    private OrmChatRepository ormChatRepository;
+
+    @DynamicPropertySource
+    static void jdbcProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @BeforeAll
+    static void setup() {
+        postgres.start();
+    }
+
+    @AfterAll
+    static void tearDown() {
+        postgres.stop();
+    }
+
+    @Test
+    @Rollback
+    @Transactional
+    void addChat_ShouldInsertChat() {
+        // Arrange
+        Long chatId = 1L;
+
+        // Act
+        ormChatService.addChat(chatId);
+
+        // Assert
+        assertThat(ormChatRepository.existsById(chatId)).isTrue();
+    }
+
+    @Test
+    @Rollback
+    @Transactional
+    void exists_ShouldReturnTrueIfChatExists() {
+        // Arrange
+        Long chatId = 2L;
+        ormChatService.addChat(chatId);
+
+        // Act
+        boolean exists = ormChatService.exists(chatId);
+
+        // Assert
+        assertThat(exists).isTrue();
+    }
+
+    @Test
+    @Rollback
+    @Transactional
+    void removeChat_ShouldDeleteChat() {
+        // Arrange
+        Long chatId = 3L;
+        ormChatService.addChat(chatId);
+
+        // Act
+        ormChatService.removeChat(chatId);
+
+        // Assert
+        assertThat(ormChatRepository.existsById(chatId)).isFalse();
+    }
+}
