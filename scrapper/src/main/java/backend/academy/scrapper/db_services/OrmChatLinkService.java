@@ -85,6 +85,15 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
+    public List<String> getAllTags(Long chatId) {
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        return chatLinkRepository.findByChat(chat).stream()
+                .flatMap(chatLink -> chatLink.getTags().stream())
+                .distinct()
+                .toList();
+    }
+
+    @Override
     @Modifying
     @Transactional
     public Mono<Void> deleteAllByLink(Long linkId) {

@@ -20,7 +20,8 @@ public class LinkUpdateNotifier implements INotifier {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(LinkUpdateNotifier.class);
     private static final String UPDATE_TEMPLATE =
-            "Тема: %s\n" + "Пользователь: %s\n" + "Создано в: %s\n" + "Обновлено в: %s\n" + "Тело обновления: %s";
+            "Тема: %s%n" + "Пользователь: %s%n" + "Создано в: %s%n" + "Обновлено в: %s%n" + "Тело обновления: %s";
+
     private final RestClient restClient;
     private final ILinkService linkService;
     private final IChatLinkService chatLinkRepository;

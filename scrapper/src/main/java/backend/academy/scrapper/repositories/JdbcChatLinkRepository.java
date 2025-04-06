@@ -57,6 +57,11 @@ public class JdbcChatLinkRepository {
         return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("filter"), chatId, linkId);
     }
 
+    public List<String> findAllTags(Long chatId) {
+        String sql = "SELECT DISTINCT tag FROM chat_link_tags WHERE chat_id = ?";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("tag"), chatId);
+    }
+
     public void deleteByLink(Long linkId) {
         jdbcTemplate.update("DELETE FROM chat_link_tags WHERE link_id = ?", linkId);
         jdbcTemplate.update("DELETE FROM chat_link_filters WHERE link_id = ?", linkId);

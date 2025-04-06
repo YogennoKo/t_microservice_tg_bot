@@ -1,7 +1,7 @@
 package backend.academy.bot.handlers;
 
 import backend.academy.bot.models.EDialogState;
-import backend.academy.bot.services.BotService;
+import backend.academy.bot.services.IService;
 import backend.academy.bot.utility.services.DialogStateService;
 import backend.academy.models.models.AddLinkRequest;
 import java.util.List;
@@ -16,10 +16,10 @@ public class AwaitingFiltersStateHandler implements IStateHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(AwaitingFiltersStateHandler.class);
 
     private final DialogStateService dialogStateService;
-    private final BotService botService;
+    private final IService botService;
 
     @Autowired
-    public AwaitingFiltersStateHandler(DialogStateService dialogStateService, BotService botService) {
+    public AwaitingFiltersStateHandler(DialogStateService dialogStateService, IService botService) {
         this.dialogStateService = dialogStateService;
         this.botService = botService;
     }

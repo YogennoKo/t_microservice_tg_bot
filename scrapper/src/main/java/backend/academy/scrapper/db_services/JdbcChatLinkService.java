@@ -48,6 +48,11 @@ public class JdbcChatLinkService implements IChatLinkService {
     }
 
     @Override
+    public List<String> getAllTags(Long chatId) {
+        return chatLinkRepository.findAllTags(chatId);
+    }
+
+    @Override
     public Mono<Void> deleteAllByLink(Long linkId) {
         chatLinkRepository.deleteByLink(linkId);
         return Mono.empty();

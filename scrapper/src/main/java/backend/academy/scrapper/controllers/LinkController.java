@@ -4,6 +4,7 @@ import backend.academy.models.models.AddLinkRequest;
 import backend.academy.models.models.LinkResponse;
 import backend.academy.models.models.ListLinksResponse;
 import backend.academy.models.models.RemoveLinkRequest;
+import backend.academy.models.models.TagsDTO;
 import backend.academy.scrapper.db_services.IChatLinkService;
 import backend.academy.scrapper.db_services.IChatService;
 import backend.academy.scrapper.db_services.ILinkService;
@@ -93,4 +94,38 @@ public class LinkController {
 
         return ResponseEntity.ok(new LinkResponse(linkId, request.getLink(), List.of(), List.of()));
     }
+
+    @GetMapping(value = "/tags", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<TagsDTO> getAllTags(@RequestHeader("Tg-Chat-Id") Long chatId) {
+        if (!chatService.exists(chatId)) {
+            throw new IllegalStateException("Чат не зарегистрирован");
+        }
+        TagsDTO tagsDTO = new TagsDTO(chatLinkService.getAllTags(chatId));
+        return ResponseEntity.ok(tagsDTO);
+    }
+
+    // TODO: Implement this method
+    @GetMapping(value = "/tags/links", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ListLinksResponse> getAllLinksByTags(
+            @RequestHeader("Tg-Chat-Id") Long chatId, @RequestBody List<String> tags) {
+        if (!chatService.exists(chatId)) {
+            throw new IllegalStateException("Чат не зарегистрирован");
+        }
+
+        //        List<LinkResponse> links = chatLinkService.getAllLinksByTags(chatId, tags).stream()
+        //                .map(linkId -> linkService
+        //                        .getLink(linkId)
+        //                        .map(link -> new LinkResponse(
+        //                                link.getLinkId(),
+        //                                link.getUrl(),
+        //                                chatLinkService.getTags(chatId, linkId),
+        //                                chatLinkService.getFilters(chatId, linkId)))
+        //                        .orElse(null))
+        //                .filter(Objects::nonNull)
+        //                .toList();
+
+        return null;
+    }
+
+    // TODO: Implement two endpoints: one for changing tags and one for changing filters
 }

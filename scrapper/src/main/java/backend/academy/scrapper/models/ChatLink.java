@@ -18,7 +18,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.proxy.HibernateProxy;
 
 @Entity
 @Table(name = "chat_links")
@@ -58,19 +57,9 @@ public class ChatLink {
     @Override
     public final boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null) return false;
-        Class<?> oEffectiveClass = o instanceof HibernateProxy
-                ? ((HibernateProxy) o).getHibernateLazyInitializer().getPersistentClass()
-                : o.getClass();
-        Class<?> thisEffectiveClass = this instanceof HibernateProxy
-                ? ((HibernateProxy) this).getHibernateLazyInitializer().getPersistentClass()
-                : this.getClass();
-        if (thisEffectiveClass != oEffectiveClass) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         ChatLink chatLink = (ChatLink) o;
-        return getChat() != null
-                && Objects.equals(getChat(), chatLink.getChat())
-                && getLink() != null
-                && Objects.equals(getLink(), chatLink.getLink());
+        return Objects.equals(chat, chatLink.chat) && Objects.equals(link, chatLink.link);
     }
 
     @Override

@@ -5,6 +5,8 @@ import backend.academy.models.models.AddLinkRequest;
 import backend.academy.models.models.ApiErrorResponse;
 import backend.academy.models.models.ListLinksResponse;
 import backend.academy.models.models.RemoveLinkRequest;
+import backend.academy.models.models.TagsDTO;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -92,6 +94,23 @@ public class BotService implements IService {
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .body(ListLinksResponse.class);
+    }
+
+    @Override
+    public TagsDTO getAllTags(Long chatId) {
+        LOGGER.info("Getting all tags for chat {}", chatId);
+        TagsDTO tags = restClient
+                .get()
+                .uri("/links/tags")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .body(TagsDTO.class);
+        if (tags == null || tags.getTags() == null) {
+            LOGGER.error("Failed to retrieve tags for chat {}", chatId);
+            return new TagsDTO(List.of());
+        }
+        return tags;
     }
 
     @Override

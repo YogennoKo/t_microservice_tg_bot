@@ -1,15 +1,15 @@
 package backend.academy.bot.handlers;
 
 import backend.academy.bot.models.ECommands;
-import backend.academy.bot.services.BotService;
+import backend.academy.bot.services.IService;
 import org.springframework.stereotype.Component;
 
 @Component
 public class StartCommandHandler implements ICommandHandler {
 
-    private final BotService botService;
+    private final IService botService;
 
-    public StartCommandHandler(BotService botService) {
+    public StartCommandHandler(IService botService) {
         this.botService = botService;
     }
 

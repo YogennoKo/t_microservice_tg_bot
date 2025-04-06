@@ -1,7 +1,7 @@
 package backend.academy.bot.handlers;
 
 import backend.academy.bot.models.ECommands;
-import backend.academy.bot.services.BotService;
+import backend.academy.bot.services.IService;
 import backend.academy.models.models.ListLinksResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,10 +9,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ListCommandHandler implements ICommandHandler {
-    private final BotService botService;
+    private final IService botService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ListCommandHandler.class);
 
-    public ListCommandHandler(BotService botService) {
+    public ListCommandHandler(IService botService) {
         this.botService = botService;
     }
 

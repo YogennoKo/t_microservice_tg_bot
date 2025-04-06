@@ -4,7 +4,6 @@ app:
     key: ${SO_TOKEN_KEY}
     access-token: ${SO_ACCESS_TOKEN}
   bot-url: ${BOT_URL:http://localhost:8080} # env variable
-  access-type: ${ACCESS_TYPE:ORM}
 
 spring:
   application:
@@ -23,6 +22,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/scrapper_db
     username: postgres
     password: postgres
+
+access-type: ${ACCESS_TYPE:ORM}
 
 monitoring:
   batch-size: ${BATCH_SIZE:100}
