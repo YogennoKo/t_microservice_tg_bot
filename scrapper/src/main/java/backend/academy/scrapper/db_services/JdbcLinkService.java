@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 @Service
-@ConditionalOnProperty(name = "access-type", havingValue = "SQL")
+@ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
 public class JdbcLinkService implements ILinkService {
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcLinkService.class);
     private final JdbcLinkRepository jdbcLinkRepository;

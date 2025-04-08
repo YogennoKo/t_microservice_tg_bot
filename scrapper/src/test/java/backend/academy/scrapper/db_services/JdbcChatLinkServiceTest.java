@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest
 @Testcontainers
-@TestPropertySource(properties = "access-type=SQL")
+@TestPropertySource(properties = "app.access-type=SQL")
 class JdbcChatLinkServiceTest {
 
     @Container

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@ConditionalOnProperty(name = "access-type", havingValue = "SQL")
+@ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
 public class JdbcChatService implements IChatService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcChatService.class);

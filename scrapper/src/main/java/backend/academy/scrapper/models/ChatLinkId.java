@@ -23,8 +23,7 @@ public class ChatLinkId implements Serializable {
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-        ChatLinkId that = (ChatLinkId) obj;
+        if (!(obj instanceof ChatLinkId that)) return false;
         return Objects.equals(chat, that.chat) && Objects.equals(link, that.link);
     }
 }

@@ -18,5 +18,5 @@ public interface ILinkService {
 
     void removeLink(Long id);
 
-    List<Link> getLinksBatch(int limit, int offset);
+    List<Link> getLinksBatch(int offset, int limit);
 }

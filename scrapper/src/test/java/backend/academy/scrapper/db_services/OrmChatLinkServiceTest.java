@@ -24,7 +24,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest
 @Testcontainers
-@TestPropertySource(properties = "access-type=ORM")
+@TestPropertySource(properties = "app.access-type=ORM")
 class OrmChatLinkServiceTest {
 
     @Container

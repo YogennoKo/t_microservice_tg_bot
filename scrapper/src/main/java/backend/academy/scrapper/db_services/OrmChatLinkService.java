@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 @Service
-@ConditionalOnProperty(name = "access-type", havingValue = "ORM")
+@ConditionalOnProperty(name = "app.access-type", havingValue = "ORM")
 public class OrmChatLinkService implements IChatLinkService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OrmChatLinkService.class);

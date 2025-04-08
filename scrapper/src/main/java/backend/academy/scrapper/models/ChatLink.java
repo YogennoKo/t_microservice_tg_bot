@@ -57,8 +57,7 @@ public class ChatLink {
     @Override
     public final boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        ChatLink chatLink = (ChatLink) o;
+        if (!(o instanceof ChatLink chatLink)) return false;
         return Objects.equals(chat, chatLink.chat) && Objects.equals(link, chatLink.link);
     }
 

@@ -17,6 +17,7 @@ public class ChatMessageService implements IMessageService {
         this.bot = bot;
     }
 
+    @Override
     public void sendMessage(Long chatId, String text) {
         SendResponse response = bot.execute(new SendMessage(chatId, text));
         if (!response.isOk()) {

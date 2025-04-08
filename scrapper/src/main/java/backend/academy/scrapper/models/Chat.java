@@ -37,8 +37,7 @@ public class Chat {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Chat chat = (Chat) o;
+        if (!(o instanceof Chat chat)) return false;
         return Objects.equals(getChatId(), chat.getChatId());
     }
 

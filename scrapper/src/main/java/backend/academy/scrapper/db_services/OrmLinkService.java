@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 @Service
-@ConditionalOnProperty(name = "access-type", havingValue = "ORM")
+@ConditionalOnProperty(name = "app.access-type", havingValue = "ORM")
 public class OrmLinkService implements ILinkService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OrmLinkService.class);
