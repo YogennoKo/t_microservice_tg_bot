@@ -14,7 +14,7 @@ public interface OrmLinkRepository extends JpaRepository<Link, Long> {
 
     @Query(
             value =
-                    "SELECT * FROM links WHERE last_checked < :threshold ORDER BY last_checked ASC OFFSET :offset LIMIT :limit",
+                    "SELECT * FROM links WHERE last_checked < :threshold ORDER BY last_checked OFFSET :offset LIMIT :limit",
             nativeQuery = true)
     List<Link> findNextBatch(
             @Param("offset") int offset, @Param("limit") int limit, @Param("threshold") Instant threshold);

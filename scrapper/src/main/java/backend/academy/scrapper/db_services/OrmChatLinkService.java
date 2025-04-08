@@ -11,7 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,7 +36,6 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
-    @Modifying
     @Transactional
     public void addTracking(Long chatId, Long linkId, List<String> tags, List<String> filters) {
         LOGGER.info("Adding tracking for chat {} and link {}", chatId, linkId);
@@ -49,6 +47,7 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Long> getTrackedLinks(Long chatId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         return chatLinkRepository.findByChat(chat).stream()
@@ -57,6 +56,7 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Long> getChatIdsByLinkId(Long linkId) {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
         return chatLinkRepository.findByLink(link).stream()
@@ -65,6 +65,7 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<String> getTags(Long chatId, Long linkId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
@@ -75,6 +76,7 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<String> getFilters(Long chatId, Long linkId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
@@ -85,6 +87,7 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<String> getAllTags(Long chatId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         return chatLinkRepository.findByChat(chat).stream()
@@ -94,7 +97,16 @@ public class OrmChatLinkService implements IChatLinkService {
     }
 
     @Override
-    @Modifying
+    @Transactional(readOnly = true)
+    public List<Long> getAllLinksByTags(Long chatId, List<String> tags) {
+        LOGGER.info("Getting all links by tags for chat {}", chatId);
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        return chatLinkRepository.findByChatAndTagsContainingAll(chat, tags, tags.size()).stream()
+                .map(chatLink -> chatLink.getLink().getLinkId())
+                .toList();
+    }
+
+    @Override
     @Transactional
     public Mono<Void> deleteAllByLink(Long linkId) {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));

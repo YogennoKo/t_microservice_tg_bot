@@ -1,5 +1,6 @@
 package backend.academy.bot;
 
+import backend.academy.bot.handlers.GetByTagsHandler;
 import backend.academy.bot.handlers.ICommandHandler;
 import backend.academy.bot.handlers.TrackCommandHandler;
 import backend.academy.bot.handlers.UntrackCommandHandler;
@@ -59,7 +60,7 @@ public class TelegramBotService {
         });
     }
 
-    void processUpdates(List<Update> updates) {
+    private void processUpdates(List<Update> updates) {
         for (Update update : updates) {
             if (update.message() != null && update.message().text() != null) {
                 long chatId = update.message().chat().id();
@@ -71,7 +72,7 @@ public class TelegramBotService {
         }
     }
 
-    String processCommand(Long chatId, String messageText) {
+    private String processCommand(Long chatId, String messageText) {
         EDialogState state = dialogStateService.getState(chatId);
         ECommands command = ECommands.getCommandByText(messageText);
         if (command == ECommands.CANCEL) {
@@ -88,6 +89,9 @@ public class TelegramBotService {
                 if (command == ECommands.UNTRACK) {
                     dialogStateService.setState(chatId, EDialogState.IDLE_UNTRACKED);
                 }
+                if (command == ECommands.GET_BY_TAGS) {
+                    dialogStateService.setState(chatId, EDialogState.IDLE_FOR_FILTERING);
+                }
                 ICommandHandler handler = commandHandlers.get(command);
                 return (handler != null) ? handler.handleCommand(chatId) : "Ошибка обработки команды.";
             } else {
@@ -98,6 +102,10 @@ public class TelegramBotService {
             UntrackCommandHandler untrackHandler = (UntrackCommandHandler) commandHandlers.get(ECommands.UNTRACK);
             untrackHandler.setCurrentMessage(messageText);
             return untrackHandler.handleCommand(chatId);
+        } else if (state == EDialogState.IDLE_FOR_FILTERING || state == EDialogState.AWAITING_TAGS_FOR_FILTERING) {
+            GetByTagsHandler getByTagsHandler = (GetByTagsHandler) commandHandlers.get(ECommands.GET_BY_TAGS);
+            getByTagsHandler.setCurrentMessage(messageText);
+            return getByTagsHandler.handleCommand(chatId);
         } else {
             TrackCommandHandler trackHandler = (TrackCommandHandler) commandHandlers.get(ECommands.TRACK);
             trackHandler.setCurrentMessage(messageText);

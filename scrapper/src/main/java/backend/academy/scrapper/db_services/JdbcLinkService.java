@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 @Service
@@ -24,6 +25,7 @@ public class JdbcLinkService implements ILinkService {
     }
 
     @Override
+    @Transactional
     public Link addLink(String url) {
         LOGGER.info("Adding link {}", url);
         return jdbcLinkRepository.getByUrl(url).orElseGet(() -> {
@@ -35,30 +37,35 @@ public class JdbcLinkService implements ILinkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Link> getLink(Long id) {
         LOGGER.info("Getting link by id {}", id);
         return jdbcLinkRepository.findById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Long> getLinkIdByUrl(String url) {
         LOGGER.info("Getting link id by url {}", url);
         return jdbcLinkRepository.getLinkIdByUrl(url);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Link> getLinksBatch(int offset, int limit) {
         LOGGER.info("Getting links batch from offset {} with limit {}", offset, limit);
         return jdbcLinkRepository.findNextBatch(offset, limit);
     }
 
     @Override
+    @Transactional
     public Mono<Void> updateLastChecked(Long id, Instant now) {
         LOGGER.info("Updating last checked for link {}", id);
         return Mono.fromRunnable(() -> jdbcLinkRepository.updateLastChecked(id, now));
     }
 
     @Override
+    @Transactional
     public void removeLink(Long id) {
         jdbcLinkRepository.deleteById(id);
         LOGGER.info("Removed link {}", id);

@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @ConditionalOnProperty(name = "access-type", havingValue = "SQL")
@@ -20,18 +21,21 @@ public class JdbcChatService implements IChatService {
     }
 
     @Override
+    @Transactional
     public void addChat(Long chatId) {
         chatRepository.save(chatId, true);
         LOGGER.info("Added chat {}", chatId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean exists(Long chatId) {
         LOGGER.info("Checking if chat {} exists", chatId);
         return chatRepository.exists(chatId);
     }
 
     @Override
+    @Transactional
     public void removeChat(Long chatId) {
         chatRepository.delete(chatId);
         LOGGER.info("Removed chat {}", chatId);

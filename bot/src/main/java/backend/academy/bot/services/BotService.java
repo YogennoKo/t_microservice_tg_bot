@@ -114,6 +114,20 @@ public class BotService implements IService {
     }
 
     @Override
+    public ListLinksResponse getLinksByTags(Long chatId, List<String> tags) {
+        LOGGER.info("Getting links by tags for chat {}", chatId);
+        return restClient
+                .put()
+                .uri("/links/tags/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(tags)
+                .retrieve()
+                .body(ListLinksResponse.class);
+    }
+
+    @Override
     public void addChat(Long chatId) {
         LOGGER.info("Adding chat {}", chatId);
         restClient

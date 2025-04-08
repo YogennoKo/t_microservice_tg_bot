@@ -1,18 +1,23 @@
 package backend.academy.scrapper.repositories;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class JdbcChatLinkRepository {
 
     private final JdbcTemplate jdbcTemplate;
+    private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
     @Autowired
-    public JdbcChatLinkRepository(JdbcTemplate jdbcTemplate) {
+    public JdbcChatLinkRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+        this.namedParameterJdbcTemplate = namedParameterJdbcTemplate;
     }
 
     public void save(Long chatId, Long linkId, List<String> tags, List<String> filters) {
@@ -72,5 +77,19 @@ public class JdbcChatLinkRepository {
         jdbcTemplate.update("DELETE FROM chat_link_tags WHERE chat_id = ? AND link_id = ?", chatId, linkId);
         jdbcTemplate.update("DELETE FROM chat_link_filters WHERE chat_id = ? AND link_id = ?", chatId, linkId);
         return jdbcTemplate.update("DELETE FROM chat_links WHERE chat_id = ? AND link_id = ?", chatId, linkId) > 0;
+    }
+
+    public List<Long> findAllLinksByTags(Long chatId, List<String> tags) {
+        String sql = "SELECT cl.link_id FROM chat_links cl "
+                + "JOIN chat_link_tags t ON cl.chat_id = t.chat_id AND cl.link_id = t.link_id "
+                + "WHERE cl.chat_id = :chatId AND t.tag IN (:tags) "
+                + "GROUP BY cl.link_id HAVING COUNT(t.tag) = :tagSize";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("chatId", chatId);
+        params.put("tags", tags);
+        params.put("tagSize", (long) tags.size());
+
+        return namedParameterJdbcTemplate.query(sql, params, (rs, rowNum) -> rs.getLong("link_id"));
     }
 }

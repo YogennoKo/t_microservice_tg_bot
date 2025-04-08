@@ -6,7 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +22,6 @@ public class OrmChatService implements IChatService {
     }
 
     @Override
-    @Modifying
     @Transactional
     public void addChat(Long chatId) {
         Chat chat = new Chat();
@@ -34,13 +32,13 @@ public class OrmChatService implements IChatService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean exists(Long chatId) {
         LOGGER.info("Checking if chat {} exists", chatId);
         return ormChatRepository.existsById(chatId);
     }
 
     @Override
-    @Modifying
     @Transactional
     public void removeChat(Long chatId) {
         ormChatRepository.deleteById(chatId);

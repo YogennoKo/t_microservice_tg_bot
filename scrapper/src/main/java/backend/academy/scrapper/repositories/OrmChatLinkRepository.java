@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public interface OrmChatLinkRepository extends JpaRepository<ChatLink, Long> {
@@ -19,10 +19,12 @@ public interface OrmChatLinkRepository extends JpaRepository<ChatLink, Long> {
     Optional<ChatLink> findByChatAndLink(Chat chat, Link link);
 
     @Modifying
-    @Transactional
     void deleteByChatAndLink(Chat chat, Link link);
 
     @Modifying
-    @Transactional
     void deleteByLink(Link link);
+
+    @Query("SELECT cl FROM ChatLink cl JOIN cl.tags t "
+            + "WHERE cl.chat = :chat AND t IN :tags GROUP BY cl HAVING COUNT(t) = :tagSize")
+    List<ChatLink> findByChatAndTagsContainingAll(Chat chat, List<String> tags, long tagSize);
 }

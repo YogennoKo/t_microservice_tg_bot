@@ -19,4 +19,6 @@ public interface IChatLinkService {
     List<String> getFilters(Long chatId, Long linkId);
 
     List<String> getAllTags(Long chatId);
+
+    List<Long> getAllLinksByTags(Long chatId, List<String> tag);
 }

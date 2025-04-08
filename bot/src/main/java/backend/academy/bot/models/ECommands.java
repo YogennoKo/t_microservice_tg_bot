@@ -11,6 +11,7 @@ public enum ECommands {
     TRACK("/track", "Отслеживать ссылку"),
     UNTRACK("/untrack", "Прекратить отслеживание ссылки"),
     TAGS("/tags", "Показать список тегов"),
+    GET_BY_TAGS("/list_by_tags", "Получить ссылки по тегам"),
     CANCEL("/cancel", "Текущее действие отменено");
 
     private final String command;
