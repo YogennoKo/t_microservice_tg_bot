@@ -1,6 +1,6 @@
 package backend.academy.scrapper.clients;
 
-import backend.academy.scrapper.ScrapperConfig;
+import backend.academy.scrapper.config.ScrapperConfig;
 import backend.academy.scrapper.models.GitHubRepoResponse;
 import backend.academy.scrapper.models.GitHubUpdateInfo;
 import io.netty.resolver.DefaultAddressResolverGroup;
@@ -8,8 +8,7 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -19,11 +18,11 @@ import reactor.core.publisher.Mono;
 import reactor.netty.http.client.HttpClient;
 
 @Service
+@Slf4j
 public class GitHubClient implements IClients<GitHubUpdateInfo> {
 
     private static final Pattern GITHUB_PATTERN =
             Pattern.compile("https://github.com/([^/]+)/([^/]+)/(pull|issues)/(\\d+)");
-    private static final Logger LOGGER = LoggerFactory.getLogger(GitHubClient.class);
     private final WebClient webClient;
 
     public GitHubClient(WebClient.Builder webClientBuilder, ScrapperConfig scrapperConfig) {
@@ -40,7 +39,7 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
     public Mono<GitHubUpdateInfo> getLastUpdate(String url) {
         Matcher matcher = GITHUB_PATTERN.matcher(url);
         if (!matcher.matches()) {
-            LOGGER.error("Invalid GitHub URL: {}", url);
+            log.error("Invalid GitHub URL: {}", url);
             return Mono.empty();
         }
         String owner = matcher.group(1);
@@ -48,7 +47,7 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
         String type = matcher.group(3);
         String id = matcher.group(4);
 
-        LOGGER.info("Fetching latest update from GitHub API for {}/{}/{}", owner, repo, type);
+        log.info("Fetching latest update from GitHub API for {}/{}/{}", owner, repo, type);
 
         String endpoint = String.format("/repos/%s/%s/%s/%s", owner, repo, type, id);
         return webClient
@@ -56,11 +55,12 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
                 .uri(endpoint)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, response -> {
-                    LOGGER.error("GitHub repository not found: {}/{}/{}", owner, repo, type);
+                    log.error("GitHub repository not found: {}/{}/{}", owner, repo, type);
                     return Mono.error(new RuntimeException("Repository not found"));
                 })
                 .bodyToMono(GitHubRepoResponse.class)
-                .doOnNext(response -> LOGGER.info("GitHub API response: {}", response))
+                .doOnNext(response ->
+                        log.info("GitHub API response: \n User: {}\n Body: {}", response.getUser(), response.getBody()))
                 .map(response -> new GitHubUpdateInfo(
                         Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())),
                         response.getTitle(),
@@ -71,7 +71,7 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
 
     @Override
     public boolean supports(String url) {
-        LOGGER.info("Checking if GitHub client supports URL: {}", url);
+        log.info("Checking if GitHub client supports URL: {}", url);
         return GITHUB_PATTERN.matcher(url).matches();
     }
 }

@@ -41,6 +41,8 @@
         <java-telegram-bot-api.version>7.11.0</java-telegram-bot-api.version>
         <wiremock.version>3.10.0</wiremock.version>
 
+        <!-- avro -->
+
         <!-- annotations -->
         <jetbrains-annotations.version>26.0.1</jetbrains-annotations.version>
         <checker-qual.version>3.48.3</checker-qual.version>
@@ -132,6 +134,8 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- avro -->
+
         <dependency>
             <groupId>org.jspecify</groupId>
             <artifactId>jspecify</artifactId>

@@ -1,7 +1,6 @@
 package backend.academy.bot.controllers;
 
 import backend.academy.bot.utility.services.IMessageService;
-import backend.academy.models.models.BrokenLinkDTO;
 import backend.academy.models.models.LinkUpdate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,15 +26,6 @@ public class UpdateController {
     public ResponseEntity<Void> receiveUpdate(@RequestBody LinkUpdate update) {
         for (Long chatId : update.getTgChatIds()) {
             LOGGER.info("Sending update to chat {}", chatId);
-            messageService.sendMessage(chatId, update.toString());
-        }
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping(value = "/broken_links", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> receiveUpdate(@RequestBody BrokenLinkDTO update) {
-        for (Long chatId : update.getTgChatIds()) {
-            LOGGER.info("Sending message about broken link to chat {}", chatId);
             messageService.sendMessage(chatId, update.toString());
         }
         return ResponseEntity.ok().build();

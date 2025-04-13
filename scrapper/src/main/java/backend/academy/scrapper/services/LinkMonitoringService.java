@@ -9,8 +9,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -18,13 +17,13 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+@Slf4j
 @Service
 public class LinkMonitoringService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(LinkMonitoringService.class);
     private final ILinkService linkService;
     private final IChatLinkService chatLinkService;
-    private final LinkUpdateNotifier linkUpdateNotifier;
+    private final INotifier notifier;
     private final List<IClients> updateCheckers;
     private final MonitoringConfig monitoringConfig;
     private int batchSize;
@@ -33,13 +32,13 @@ public class LinkMonitoringService {
     public LinkMonitoringService(
             ILinkService linkService,
             IChatLinkService chatLinkService,
-            LinkUpdateNotifier linkUpdateNotifier,
+            INotifier notifier,
             List<IClients> updateCheckers,
             MonitoringConfig monitoringConfig1,
             MonitoringConfig monitoringConfig) {
         this.linkService = linkService;
         this.chatLinkService = chatLinkService;
-        this.linkUpdateNotifier = linkUpdateNotifier;
+        this.notifier = notifier;
         this.updateCheckers = updateCheckers;
         this.monitoringConfig = monitoringConfig1;
         this.batchSize = monitoringConfig.getBatchSize();
@@ -47,21 +46,21 @@ public class LinkMonitoringService {
 
     @Scheduled(fixedRateString = "${monitoring.update-check-delay-millis}")
     public void checkForUpdates() {
-        LOGGER.info("Starting update check for links in batches of {}", batchSize);
+        log.info("Starting update check for links in batches of {}", batchSize);
 
         int offset = 0;
         batchSize = monitoringConfig.getBatchSize();
         while (true) {
             List<Link> linksBatch = linkService.getLinksBatch(offset, batchSize);
-            LOGGER.info("Batch size: {}", linksBatch.size());
+            log.info("Batch size: {}", linksBatch.size());
             if (linksBatch.isEmpty()) {
                 break;
             } else if (linksBatch.size() < batchSize) {
-                LOGGER.info("Last batch size: {}", linksBatch.size());
+                log.info("Last batch size: {}", linksBatch.size());
                 batchSize = linksBatch.size();
             }
 
-            LOGGER.info("Processing batch from offset {} with size {}", offset, linksBatch.size());
+            log.info("Processing batch from offset {} with size {}", offset, linksBatch.size());
             int threadCount = Math.max(1, monitoringConfig.getThreadCount());
             int partitionSize = Math.max(1, batchSize / threadCount);
 
@@ -71,7 +70,6 @@ public class LinkMonitoringService {
                     .map(batch -> CompletableFuture.runAsync(() -> processBatch(batch)))
                     .toList();
 
-            // Ждем завершения всех потоков
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
 
             offset += batchSize;
@@ -85,7 +83,7 @@ public class LinkMonitoringService {
                 .flatMap(link -> getLastUpdated(link.getUrl())
                         .filter(updateInfo -> updateInfo.getUpdated_at().isAfter(link.getLastChecked()))
                         .flatMap(updateInfo -> {
-                            linkUpdateNotifier.notify(link.getLinkId(), updateInfo);
+                            notifier.notify(link.getLinkId(), updateInfo, false);
                             return linkService.updateLastChecked(link.getLinkId(), Instant.now());
                         })
                         .onErrorResume(e -> handleInvalidLink(link, e)))
@@ -94,9 +92,9 @@ public class LinkMonitoringService {
     }
 
     private Mono<Void> handleInvalidLink(Link link, Throwable e) {
-        LOGGER.error("Error checking link {}: {}", link.getUrl(), e.getMessage());
-        LOGGER.warn("Removing invalid link: {}", link.getUrl());
-        linkUpdateNotifier.notifyBrokenLink(link.getLinkId());
+        log.error("Error checking link {}: {}", link.getUrl(), e.getMessage());
+        log.warn("Removing invalid link: {}", link.getUrl());
+        notifier.notify(link.getLinkId(), null, true);
         return chatLinkService.deleteAllByLink(link.getLinkId());
     }
 

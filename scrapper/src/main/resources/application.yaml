@@ -5,6 +5,11 @@ app:
     access-token: ${SO_ACCESS_TOKEN}
   bot-url: ${BOT_URL:http://localhost:8080} # env variable
   access-type: ${ACCESS_TYPE:ORM}
+  message-transport: ${MESSAGE_TRANSPORT:Kafka}
+  events:
+    topic: link-updates
+    partitions: 3
+    replicas: 2
 
 spring:
   application:
@@ -23,6 +28,15 @@ spring:
     url: jdbc:postgresql://localhost:5432/scrapper_db
     username: postgres
     password: postgres
+  kafka:
+     bootstrap-servers: ${BOOTSTRAP_SERVERS_KAFKA:localhost:19092,localhost:29092}
+     producer.properties:
+       acks: 1
+       batch.size: 1024
+       linger.ms: 10000
+  cloud.zookeeper:
+    config.enabled: false
+    connect-string: localhost:2181
 
 
 

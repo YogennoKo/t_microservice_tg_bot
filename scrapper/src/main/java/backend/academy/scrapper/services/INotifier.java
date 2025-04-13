@@ -1,7 +1,30 @@
 package backend.academy.scrapper.services;
 
-public interface INotifier {
-    void notify(Long id, Object data);
+import backend.academy.scrapper.models.GitHubUpdateInfo;
+import backend.academy.scrapper.models.StackOverflowUpdateInfo;
 
-    void notifyBrokenLink(Long id);
+public interface INotifier {
+    void notify(Long id, Object data, Boolean isBroken);
+
+    default String getDescription(Object data, String updateTemplate) {
+        if (data instanceof GitHubUpdateInfo info) {
+            return String.format(
+                    updateTemplate,
+                    info.getTitle(),
+                    info.getUser(),
+                    info.getCreatedAt(),
+                    info.getUpdated_at(),
+                    info.getBody());
+        } else if (data instanceof StackOverflowUpdateInfo info) {
+            return String.format(
+                    updateTemplate,
+                    info.getTheme(),
+                    info.getUser(),
+                    info.getCreatedAt(),
+                    info.getUpdated_at(),
+                    info.getBody());
+        } else {
+            return "";
+        }
+    }
 }

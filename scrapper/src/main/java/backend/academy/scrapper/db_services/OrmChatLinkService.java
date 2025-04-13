@@ -7,8 +7,7 @@ import backend.academy.scrapper.repositories.OrmChatLinkRepository;
 import backend.academy.scrapper.repositories.OrmChatRepository;
 import backend.academy.scrapper.repositories.OrmLinkRepository;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -16,11 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
+@Slf4j
 @Service
 @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM")
 public class OrmChatLinkService implements IChatLinkService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(OrmChatLinkService.class);
     private final OrmChatLinkRepository chatLinkRepository;
     private final OrmChatRepository chatRepository;
     private final OrmLinkRepository linkRepository;
@@ -38,7 +37,7 @@ public class OrmChatLinkService implements IChatLinkService {
     @Override
     @Transactional
     public void addTracking(Long chatId, Long linkId, List<String> tags, List<String> filters) {
-        LOGGER.info("Adding tracking for chat {} and link {}", chatId, linkId);
+        log.info("Adding tracking for chat {} and link {}", chatId, linkId);
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
 
@@ -50,6 +49,7 @@ public class OrmChatLinkService implements IChatLinkService {
     @Transactional(readOnly = true)
     public List<Long> getTrackedLinks(Long chatId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        log.info("Getting tracked links for chat {}", chatId);
         return chatLinkRepository.findByChat(chat).stream()
                 .map(chatLink -> chatLink.getLink().getLinkId())
                 .toList();
@@ -59,6 +59,7 @@ public class OrmChatLinkService implements IChatLinkService {
     @Transactional(readOnly = true)
     public List<Long> getChatIdsByLinkId(Long linkId) {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
+        log.info("Getting chat IDs for link {}", linkId);
         return chatLinkRepository.findByLink(link).stream()
                 .map(chatLink -> chatLink.getChat().getChatId())
                 .toList();
@@ -69,6 +70,7 @@ public class OrmChatLinkService implements IChatLinkService {
     public List<String> getTags(Long chatId, Long linkId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
+        log.info("Getting tags for chat {} and link {}", chatId, linkId);
         return chatLinkRepository
                 .findByChatAndLink(chat, link)
                 .map(ChatLink::getTags)
@@ -80,6 +82,7 @@ public class OrmChatLinkService implements IChatLinkService {
     public List<String> getFilters(Long chatId, Long linkId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
+        log.info("Getting filters for chat {} and link {}", chatId, linkId);
         return chatLinkRepository
                 .findByChatAndLink(chat, link)
                 .map(ChatLink::getFilters)
@@ -90,6 +93,7 @@ public class OrmChatLinkService implements IChatLinkService {
     @Transactional(readOnly = true)
     public List<String> getAllTags(Long chatId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
+        log.info("Getting all tags for chat {}", chatId);
         return chatLinkRepository.findByChat(chat).stream()
                 .flatMap(chatLink -> chatLink.getTags().stream())
                 .distinct()
@@ -99,7 +103,7 @@ public class OrmChatLinkService implements IChatLinkService {
     @Override
     @Transactional(readOnly = true)
     public List<Long> getAllLinksByTags(Long chatId, List<String> tags) {
-        LOGGER.info("Getting all links by tags for chat {}", chatId);
+        log.info("Getting all links by tags for chat {}", chatId);
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         return chatLinkRepository.findByChatAndTagsContainingAll(chat, tags, tags.size()).stream()
                 .map(chatLink -> chatLink.getLink().getLinkId())
@@ -111,6 +115,7 @@ public class OrmChatLinkService implements IChatLinkService {
     public Mono<Void> deleteAllByLink(Long linkId) {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
         chatLinkRepository.deleteByLink(link);
+        log.info("Deleted all chat links for link {}", linkId);
         return null;
     }
 
@@ -119,7 +124,7 @@ public class OrmChatLinkService implements IChatLinkService {
     public boolean removeTracking(Long chatId, Long linkId) {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
-
+        log.info("Removing tracking for chat {} and link {}", chatId, linkId);
         return chatLinkRepository
                 .findByChatAndLink(chat, link)
                 .map(chatLink -> {
@@ -127,7 +132,7 @@ public class OrmChatLinkService implements IChatLinkService {
                         chatLinkRepository.delete(chatLink);
                         return true;
                     } catch (ObjectOptimisticLockingFailureException e) {
-                        LOGGER.warn(
+                        log.warn(
                                 "Optimistic locking failure while deleting ChatLink for chat {} and link {}",
                                 chatId,
                                 linkId);

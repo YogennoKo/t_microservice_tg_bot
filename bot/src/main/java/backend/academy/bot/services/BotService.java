@@ -1,6 +1,6 @@
 package backend.academy.bot.services;
 
-import backend.academy.bot.BotConfig;
+import backend.academy.bot.config.BotConfig;
 import backend.academy.models.models.AddLinkRequest;
 import backend.academy.models.models.ApiErrorResponse;
 import backend.academy.models.models.ListLinksResponse;

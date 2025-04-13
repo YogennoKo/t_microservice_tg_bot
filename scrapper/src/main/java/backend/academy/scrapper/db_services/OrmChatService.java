@@ -2,18 +2,17 @@ package backend.academy.scrapper.db_services;
 
 import backend.academy.scrapper.models.Chat;
 import backend.academy.scrapper.repositories.OrmChatRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM")
 public class OrmChatService implements IChatService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(OrmChatService.class);
     private final OrmChatRepository ormChatRepository;
 
     @Autowired
@@ -28,13 +27,13 @@ public class OrmChatService implements IChatService {
         chat.setChatId(chatId);
         chat.setActive(true);
         ormChatRepository.save(chat);
-        LOGGER.info("Added chat {}", chatId);
+        log.info("Added chat {}", chatId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean exists(Long chatId) {
-        LOGGER.info("Checking if chat {} exists", chatId);
+        log.info("Checking if chat {} exists", chatId);
         return ormChatRepository.existsById(chatId);
     }
 
@@ -42,6 +41,6 @@ public class OrmChatService implements IChatService {
     @Transactional
     public void removeChat(Long chatId) {
         ormChatRepository.deleteById(chatId);
-        LOGGER.info("Removed chat {}", chatId);
+        log.info("Removed chat {}", chatId);
     }
 }

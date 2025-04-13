@@ -5,18 +5,18 @@ import backend.academy.scrapper.repositories.JdbcLinkRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
+@Slf4j
 @Service
 @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
 public class JdbcLinkService implements ILinkService {
-    private static final Logger LOGGER = LoggerFactory.getLogger(JdbcLinkService.class);
+
     private final JdbcLinkRepository jdbcLinkRepository;
 
     @Autowired
@@ -27,7 +27,7 @@ public class JdbcLinkService implements ILinkService {
     @Override
     @Transactional
     public Link addLink(String url) {
-        LOGGER.info("Adding link {}", url);
+        log.info("Adding link {}", url);
         return jdbcLinkRepository.getByUrl(url).orElseGet(() -> {
             Link newLink = new Link();
             newLink.setUrl(url);
@@ -39,28 +39,28 @@ public class JdbcLinkService implements ILinkService {
     @Override
     @Transactional(readOnly = true)
     public Optional<Link> getLink(Long id) {
-        LOGGER.info("Getting link by id {}", id);
+        log.info("Getting link by id {}", id);
         return jdbcLinkRepository.findById(id);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Long> getLinkIdByUrl(String url) {
-        LOGGER.info("Getting link id by url {}", url);
+        log.info("Getting link id by url {}", url);
         return jdbcLinkRepository.getLinkIdByUrl(url);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Link> getLinksBatch(int offset, int limit) {
-        LOGGER.info("Getting links batch from offset {} with limit {}", offset, limit);
+        log.info("Getting links batch from offset {} with limit {}", offset, limit);
         return jdbcLinkRepository.findNextBatch(offset, limit);
     }
 
     @Override
     @Transactional
     public Mono<Void> updateLastChecked(Long id, Instant now) {
-        LOGGER.info("Updating last checked for link {}", id);
+        log.info("Updating last checked for link {}", id);
         return Mono.fromRunnable(() -> jdbcLinkRepository.updateLastChecked(id, now));
     }
 
@@ -68,6 +68,6 @@ public class JdbcLinkService implements ILinkService {
     @Transactional
     public void removeLink(Long id) {
         jdbcLinkRepository.deleteById(id);
-        LOGGER.info("Removed link {}", id);
+        log.info("Removed link {}", id);
     }
 }

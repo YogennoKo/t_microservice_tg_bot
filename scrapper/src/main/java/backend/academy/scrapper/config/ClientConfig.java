@@ -1,4 +1,4 @@
-package backend.academy.scrapper;
+package backend.academy.scrapper.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
