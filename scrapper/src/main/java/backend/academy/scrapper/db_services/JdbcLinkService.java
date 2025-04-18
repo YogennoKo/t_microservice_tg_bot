@@ -8,6 +8,7 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
@@ -26,6 +27,7 @@ public class JdbcLinkService implements ILinkService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "chatLinks", allEntries = true)
     public Link addLink(String url) {
         log.info("Adding link {}", url);
         return jdbcLinkRepository.getByUrl(url).orElseGet(() -> {
@@ -66,6 +68,7 @@ public class JdbcLinkService implements ILinkService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "chatLinks", allEntries = true)
     public void removeLink(Long id) {
         jdbcLinkRepository.deleteById(id);
         log.info("Removed link {}", id);

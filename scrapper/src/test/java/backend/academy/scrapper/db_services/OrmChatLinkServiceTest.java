@@ -1,10 +1,11 @@
 package backend.academy.scrapper.db_services;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
+import backend.academy.scrapper.TestConfigForDB;
 import backend.academy.scrapper.repositories.OrmChatLinkRepository;
 import backend.academy.scrapper.repositories.OrmChatRepository;
 import backend.academy.scrapper.repositories.OrmLinkRepository;
+import backend.academy.scrapper.services.INotifier;
+import backend.academy.scrapper.services.LinkMonitoringService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.List;
@@ -12,7 +13,10 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -21,8 +25,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@DataJpaTest
+@Import(TestConfigForDB.class)
+@EnableAutoConfiguration(exclude = {
+  INotifier.class, LinkMonitoringService.class,})
 @Testcontainers
 @TestPropertySource(properties = "app.access-type=ORM")
 class OrmChatLinkServiceTest {
@@ -87,9 +95,9 @@ class OrmChatLinkServiceTest {
 
         // Assert
         assertThat(ormChatLinkRepository.findByChatAndLink(
-                        ormChatRepository.findById(chatId).orElseThrow(),
-                        ormLinkRepository.findById(linkId).orElseThrow()))
-                .isPresent();
+            ormChatRepository.findById(chatId).orElseThrow(),
+            ormLinkRepository.findById(linkId).orElseThrow()))
+            .isPresent();
     }
 
     @Test
@@ -130,8 +138,8 @@ class OrmChatLinkServiceTest {
         // Assert
         assertThat(removed).isTrue();
         assertThat(ormChatLinkRepository.findByChatAndLink(
-                        ormChatRepository.findById(chatId).orElseThrow(),
-                        ormLinkRepository.findById(linkId).orElseThrow()))
-                .isNotPresent();
+            ormChatRepository.findById(chatId).orElseThrow(),
+            ormLinkRepository.findById(linkId).orElseThrow()))
+            .isNotPresent();
     }
 }

@@ -37,7 +37,7 @@ public class KafkaConsumerConfig {
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "scrapper");
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, LinkUpdateDeserializer.class);
-        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "backend.academy.models.models.LinkUpdate");
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, LinkUpdate.class);
         props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
         return new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), new JsonDeserializer<>(objectMapper));
     }

@@ -1,22 +1,18 @@
 package backend.academy.bot.utility.services;
 
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.List;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class LinkValidatorService {
 
-    private static final List<String> ALLOWED_DOMAINS = List.of("github.com", "stackoverflow.com");
+    private static final Pattern GITHUB_PATTERN =
+        Pattern.compile("https://github.com/([^/]+)/([^/]+)/(pull|issues)/(\\d+)");
+    private static final Pattern STACK_OVERFLOW_PATTERN =
+        Pattern.compile("https://stackoverflow.com/questions/(\\d+)(/.*)?");
 
     public static boolean isValidUrl(String url) {
-        try {
-            log.info("Validating URL: {}", url);
-            URL parsedUrl = new URL(url);
-            return ALLOWED_DOMAINS.contains(parsedUrl.getHost());
-        } catch (MalformedURLException e) {
-            return false;
-        }
+        log.info("Validating URL: {}", url);
+        return GITHUB_PATTERN.matcher(url).matches() || STACK_OVERFLOW_PATTERN.matcher(url).matches();
     }
 }

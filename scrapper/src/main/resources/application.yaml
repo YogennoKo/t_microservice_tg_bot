@@ -7,7 +7,7 @@ app:
   access-type: ${ACCESS_TYPE:ORM}
   message-transport: ${MESSAGE_TRANSPORT:Kafka}
   events:
-    topic: link-updates
+    topic: ${TOPIC:link-updates}
     partitions: 3
     replicas: 2
 
@@ -37,6 +37,13 @@ spring:
   cloud.zookeeper:
     config.enabled: false
     connect-string: localhost:2181
+  cache:
+    type: redis
+  data:
+    redis:
+      host: localhost
+      port: ${REDIS_PORT:6379}
+
 
 
 

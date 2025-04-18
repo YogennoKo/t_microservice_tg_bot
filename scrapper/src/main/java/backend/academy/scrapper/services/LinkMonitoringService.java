@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -28,19 +29,16 @@ public class LinkMonitoringService {
     private final MonitoringConfig monitoringConfig;
     private int batchSize;
 
+
     @Autowired
     public LinkMonitoringService(
-            ILinkService linkService,
-            IChatLinkService chatLinkService,
-            INotifier notifier,
-            List<IClients> updateCheckers,
-            MonitoringConfig monitoringConfig1,
-            MonitoringConfig monitoringConfig) {
+        ILinkService linkService, IChatLinkService chatLinkService, INotifier notifier,
+        List<IClients> updateCheckers, MonitoringConfig monitoringConfig) {
         this.linkService = linkService;
         this.chatLinkService = chatLinkService;
         this.notifier = notifier;
         this.updateCheckers = updateCheckers;
-        this.monitoringConfig = monitoringConfig1;
+        this.monitoringConfig = monitoringConfig;
         this.batchSize = monitoringConfig.getBatchSize();
     }
 
@@ -67,8 +65,8 @@ public class LinkMonitoringService {
             List<List<Link>> partitions = partition(linksBatch, partitionSize);
 
             List<CompletableFuture<Void>> futures = partitions.stream()
-                    .map(batch -> CompletableFuture.runAsync(() -> processBatch(batch)))
-                    .toList();
+                .map(batch -> CompletableFuture.runAsync(() -> processBatch(batch)))
+                .toList();
 
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
 
@@ -76,22 +74,24 @@ public class LinkMonitoringService {
         }
     }
 
-    private void processBatch(List<Link> links) {
+    @Transactional
+    protected void processBatch(List<Link> links) {
         Flux.fromIterable(links)
-                .parallel(monitoringConfig.getThreadCount())
-                .runOn(Schedulers.parallel())
-                .flatMap(link -> getLastUpdated(link.getUrl())
-                        .filter(updateInfo -> updateInfo.getUpdated_at().isAfter(link.getLastChecked()))
-                        .flatMap(updateInfo -> {
-                            notifier.notify(link.getLinkId(), updateInfo, false);
-                            return linkService.updateLastChecked(link.getLinkId(), Instant.now());
-                        })
-                        .onErrorResume(e -> handleInvalidLink(link, e)))
-                .sequential()
-                .subscribe();
+            .parallel(monitoringConfig.getThreadCount())
+            .runOn(Schedulers.parallel())
+            .flatMap(link -> getLastUpdated(link.getUrl())
+                .filter(updateInfo -> updateInfo.getUpdated_at().isAfter(link.getLastChecked()))
+                .flatMap(updateInfo -> {
+                    notifier.notify(link.getLinkId(), updateInfo, false);
+                    return linkService.updateLastChecked(link.getLinkId(), Instant.now());
+                })
+                .onErrorResume(e -> handleInvalidLink(link, e)))
+            .sequential()
+            .subscribe();
     }
 
-    private Mono<Void> handleInvalidLink(Link link, Throwable e) {
+    @Transactional
+    protected Mono<Void> handleInvalidLink(Link link, Throwable e) {
         log.error("Error checking link {}: {}", link.getUrl(), e.getMessage());
         log.warn("Removing invalid link: {}", link.getUrl());
         notifier.notify(link.getLinkId(), null, true);
@@ -100,10 +100,10 @@ public class LinkMonitoringService {
 
     private Mono<PortalInfo> getLastUpdated(String url) {
         return updateCheckers.stream()
-                .filter(checker -> checker.supports(url))
-                .findFirst()
-                .map(checker -> checker.getLastUpdate(url))
-                .orElse(Mono.empty());
+            .filter(checker -> checker.supports(url))
+            .findFirst()
+            .map(checker -> checker.getLastUpdate(url))
+            .orElse(Mono.empty());
     }
 
     private <T> List<List<T>> partition(List<T> list, int size) {

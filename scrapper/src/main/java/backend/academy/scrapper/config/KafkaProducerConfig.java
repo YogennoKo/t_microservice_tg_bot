@@ -22,7 +22,6 @@ public class KafkaProducerConfig {
     public KafkaTemplate<String, Object> jsonKafkaTemplate() {
         var props = properties.buildProducerProperties(null);
 
-        // Serialization
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
 

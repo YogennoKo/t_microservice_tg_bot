@@ -2,7 +2,7 @@ app:
   telegram-token: ${TELEGRAM_TOKEN} # env variable
   scrapper-url: ${SCRAPPER_URL:http://localhost:8081} # env variable
   events:
-    topic: link-updates
+    topic: ${TOPIC:link-updates}
     fail-on-processing: false
     concurrency: 3
 

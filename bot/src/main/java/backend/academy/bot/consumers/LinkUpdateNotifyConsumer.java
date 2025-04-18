@@ -7,7 +7,9 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.annotation.RetryableTopic;
 import org.springframework.kafka.support.Acknowledgment;
+import org.springframework.retry.annotation.Backoff;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -19,18 +21,20 @@ public class LinkUpdateNotifyConsumer implements INotifyConsumer {
 
     @Override
     @SneakyThrows
+    @RetryableTopic(
+        attempts = "2",
+        backoff = @Backoff(delay = 1000, multiplier = 2),
+        autoCreateTopics = "true",
+        dltTopicSuffix = "-dlt"
+    )
     @KafkaListener(containerFactory = "kafkaListenerContainerFactory", topics = "${app.events.topic}")
     public void consume(ConsumerRecord<String, Object> record, Acknowledgment acknowledgment) {
-        try {
-            log.info("Message received: key = {}, value = {}", record.key(), record.value());
-            LinkUpdate update = (LinkUpdate) record.value();
-            for (Long chatId : update.getTgChatIds()) {
-                messageService.sendMessage(chatId, update.toString());
-            }
-
-            acknowledgment.acknowledge();
-        } catch (Exception e) {
-            log.error("Error processing message: {}", e.getMessage());
+        log.info("Message received: key = {}, value = {}", record.key(), record.value());
+        LinkUpdate update = (LinkUpdate) record.value();
+        for (Long chatId : update.getTgChatIds()) {
+            messageService.sendMessage(chatId, update.toString());
         }
+
+        acknowledgment.acknowledge();
     }
 }
