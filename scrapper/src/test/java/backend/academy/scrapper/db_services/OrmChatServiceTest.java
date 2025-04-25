@@ -1,5 +1,7 @@
 package backend.academy.scrapper.db_services;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.scrapper.TestConfigForDB;
 import backend.academy.scrapper.repositories.OrmChatRepository;
 import backend.academy.scrapper.services.INotifier;
@@ -19,12 +21,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @Import(TestConfigForDB.class)
-@EnableAutoConfiguration(exclude = {
-    INotifier.class, LinkMonitoringService.class,})
+@EnableAutoConfiguration(
+        exclude = {
+            INotifier.class,
+            LinkMonitoringService.class,
+        })
 @Testcontainers
 @TestPropertySource(properties = "app.access-type=ORM")
 class OrmChatServiceTest {

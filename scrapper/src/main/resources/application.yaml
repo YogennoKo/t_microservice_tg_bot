@@ -31,7 +31,7 @@ spring:
   kafka:
      bootstrap-servers: ${BOOTSTRAP_SERVERS_KAFKA:localhost:19092,localhost:29092}
      producer.properties:
-       acks: 1
+       acks: all
        batch.size: 1024
        linger.ms: 10000
   cloud.zookeeper:

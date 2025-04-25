@@ -1,5 +1,7 @@
 package backend.academy.scrapper.repositories;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.scrapper.TestConfigForDB;
 import backend.academy.scrapper.models.Link;
 import java.time.Instant;
@@ -19,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import static org.assertj.core.api.Assertions.assertThat;
-
 
 @DataJpaTest
 @Import(TestConfigForDB.class)

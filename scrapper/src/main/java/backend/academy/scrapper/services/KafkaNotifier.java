@@ -1,5 +1,7 @@
 package backend.academy.scrapper.services;
 
+import static backend.academy.scrapper.config.KafkaProducerConfig.JSON_KAFKA_TEMPLATE;
+
 import backend.academy.models.models.LinkUpdate;
 import backend.academy.scrapper.config.ScrapperConfig;
 import backend.academy.scrapper.db_services.IChatLinkService;
@@ -10,7 +12,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
-import static backend.academy.scrapper.config.KafkaProducerConfig.JSON_KAFKA_TEMPLATE;
 
 @Slf4j
 @Service
@@ -18,7 +19,7 @@ import static backend.academy.scrapper.config.KafkaProducerConfig.JSON_KAFKA_TEM
 public class KafkaNotifier implements INotifier {
 
     private static final String UPDATE_TEMPLATE =
-        "Тема: %s%n" + "Пользователь: %s%n" + "Создано в: %s%n" + "Обновлено в: %s%n" + "Тело обновления: %s";
+            "Тема: %s%n" + "Пользователь: %s%n" + "Создано в: %s%n" + "Обновлено в: %s%n" + "Тело обновления: %s";
 
     private final String topicName;
 
@@ -29,11 +30,10 @@ public class KafkaNotifier implements INotifier {
     private final IChatLinkService chatLinkRepository;
 
     public KafkaNotifier(
-        ScrapperConfig scrapperConfig,
-        KafkaTemplate<String, Object> kafkaTemplate,
-        ILinkService linkService,
-        IChatLinkService chatLinkRepository
-    ) {
+            ScrapperConfig scrapperConfig,
+            KafkaTemplate<String, Object> kafkaTemplate,
+            ILinkService linkService,
+            IChatLinkService chatLinkRepository) {
         this.topicName = scrapperConfig.events().topic();
         this.kafkaTemplate = kafkaTemplate;
         this.linkService = linkService;
@@ -51,9 +51,9 @@ public class KafkaNotifier implements INotifier {
     private LinkUpdate createLinkUpdate(Long id, Object data, Boolean isBroken) {
         String description = isBroken ? "Сломанная ссылка" : getDescription(data, UPDATE_TEMPLATE);
         return new LinkUpdate(
-            id,
-            linkService.getLink(id).map(Link::getUrl).orElse(""),
-            description,
-            chatLinkRepository.getChatIdsByLinkId(id));
+                id,
+                linkService.getLink(id).map(Link::getUrl).orElse(""),
+                description,
+                chatLinkRepository.getChatIdsByLinkId(id));
     }
 }

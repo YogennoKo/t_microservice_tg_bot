@@ -28,7 +28,7 @@ public class ChatController {
             throw new IllegalArgumentException("Некорректный ID");
         }
         chatService.addChat(id);
-        log.info("Chat registered: {}", id);
+        log.info("Chat registered: {}", id.toString().replaceAll("[\n\r]", ""));
         return ResponseEntity.ok().build();
     }
 
@@ -38,7 +38,7 @@ public class ChatController {
             throw new IllegalStateException("Чат не найден");
         }
         chatService.removeChat(id);
-        log.info("Chat deleted: {}", id);
+        log.info("Chat deleted: {}", id.toString().replaceAll("[\n\r]", ""));
         return ResponseEntity.ok().build();
     }
 }

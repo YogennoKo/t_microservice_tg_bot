@@ -67,7 +67,6 @@ public class OrmLinkService implements ILinkService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "chatLinks", allEntries = true)
     public Mono<Void> updateLastChecked(Long id, Instant now) {
         log.info("Updating last checked for link {}", id);
         return Mono.fromRunnable(() -> {

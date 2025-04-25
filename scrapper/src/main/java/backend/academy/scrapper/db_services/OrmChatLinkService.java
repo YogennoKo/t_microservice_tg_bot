@@ -28,9 +28,9 @@ public class OrmChatLinkService implements IChatLinkService {
 
     @Autowired
     public OrmChatLinkService(
-        OrmChatLinkRepository chatLinkRepository,
-        OrmChatRepository chatRepository,
-        OrmLinkRepository linkRepository) {
+            OrmChatLinkRepository chatLinkRepository,
+            OrmChatRepository chatRepository,
+            OrmLinkRepository linkRepository) {
         this.chatLinkRepository = chatLinkRepository;
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
@@ -55,8 +55,8 @@ public class OrmChatLinkService implements IChatLinkService {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         log.info("Getting tracked links for chat {}", chatId);
         return chatLinkRepository.findByChat(chat).stream()
-            .map(chatLink -> chatLink.getLink().getLinkId())
-            .toList();
+                .map(chatLink -> chatLink.getLink().getLinkId())
+                .toList();
     }
 
     @Override
@@ -66,8 +66,8 @@ public class OrmChatLinkService implements IChatLinkService {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
         log.info("Getting chat IDs for link {}", linkId);
         return chatLinkRepository.findByLink(link).stream()
-            .map(chatLink -> chatLink.getChat().getChatId())
-            .toList();
+                .map(chatLink -> chatLink.getChat().getChatId())
+                .toList();
     }
 
     @Override
@@ -78,9 +78,9 @@ public class OrmChatLinkService implements IChatLinkService {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
         log.info("Getting tags for chat {} and link {}", chatId, linkId);
         return chatLinkRepository
-            .findByChatAndLink(chat, link)
-            .map(ChatLink::getTags)
-            .orElseThrow(() -> new RuntimeException("ChatLink not found"));
+                .findByChatAndLink(chat, link)
+                .map(ChatLink::getTags)
+                .orElseThrow(() -> new RuntimeException("ChatLink not found"));
     }
 
     @Override
@@ -91,9 +91,9 @@ public class OrmChatLinkService implements IChatLinkService {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
         log.info("Getting filters for chat {} and link {}", chatId, linkId);
         return chatLinkRepository
-            .findByChatAndLink(chat, link)
-            .map(ChatLink::getFilters)
-            .orElseThrow(() -> new RuntimeException("ChatLink not found"));
+                .findByChatAndLink(chat, link)
+                .map(ChatLink::getFilters)
+                .orElseThrow(() -> new RuntimeException("ChatLink not found"));
     }
 
     @Override
@@ -103,9 +103,9 @@ public class OrmChatLinkService implements IChatLinkService {
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         log.info("Getting all tags for chat {}", chatId);
         return chatLinkRepository.findByChat(chat).stream()
-            .flatMap(chatLink -> chatLink.getTags().stream())
-            .distinct()
-            .toList();
+                .flatMap(chatLink -> chatLink.getTags().stream())
+                .distinct()
+                .toList();
     }
 
     @Override
@@ -114,8 +114,8 @@ public class OrmChatLinkService implements IChatLinkService {
         log.info("Getting all links by tags for chat {}", chatId);
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new RuntimeException("Chat not found"));
         return chatLinkRepository.findByChatAndTagsContainingAll(chat, tags, tags.size()).stream()
-            .map(chatLink -> chatLink.getLink().getLinkId())
-            .toList();
+                .map(chatLink -> chatLink.getLink().getLinkId())
+                .toList();
     }
 
     @Override
@@ -136,19 +136,19 @@ public class OrmChatLinkService implements IChatLinkService {
         Link link = linkRepository.findById(linkId).orElseThrow(() -> new RuntimeException("Link not found"));
         log.info("Removing tracking for chat {} and link {}", chatId, linkId);
         return chatLinkRepository
-            .findByChatAndLink(chat, link)
-            .map(chatLink -> {
-                try {
-                    chatLinkRepository.delete(chatLink);
-                    return true;
-                } catch (ObjectOptimisticLockingFailureException e) {
-                    log.warn(
-                        "Optimistic locking failure while deleting ChatLink for chat {} and link {}",
-                        chatId,
-                        linkId);
-                    return false;
-                }
-            })
-            .orElse(false);
+                .findByChatAndLink(chat, link)
+                .map(chatLink -> {
+                    try {
+                        chatLinkRepository.delete(chatLink);
+                        return true;
+                    } catch (ObjectOptimisticLockingFailureException e) {
+                        log.warn(
+                                "Optimistic locking failure while deleting ChatLink for chat {} and link {}",
+                                chatId,
+                                linkId);
+                        return false;
+                    }
+                })
+                .orElse(false);
     }
 }

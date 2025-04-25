@@ -47,7 +47,7 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
         String type = matcher.group(3);
         String id = matcher.group(4);
 
-        log.info("Fetching latest update from GitHub API for {}/{}/{}", owner, repo, type);
+        log.info("Fetching latest update from GitHub API for {}/{}/{}/{}", owner, repo, type, id);
 
         String endpoint = String.format("/repos/%s/%s/%s/%s", owner, repo, type, id);
         return webClient
@@ -55,12 +55,15 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
                 .uri(endpoint)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, response -> {
-                    log.error("GitHub repository not found: {}/{}/{}", owner, repo, type);
+                    log.error("GitHub repository not found: {}/{}/{}/{}", owner, repo, type, id);
                     return Mono.error(new RuntimeException("Repository not found"));
                 })
                 .bodyToMono(GitHubRepoResponse.class)
-                .doOnNext(response ->
-                        log.info("GitHub API response: \n User: {}\n Body: {}", response.getUser(), response.getBody()))
+                .doOnNext(response -> log.info(
+                        "GitHub API response: \n Link: {}\n Body: {}, \n Updated at: {}",
+                        url,
+                        response.getBody(),
+                        response.getUpdated_at()))
                 .map(response -> new GitHubUpdateInfo(
                         Instant.from(DateTimeFormatter.ISO_INSTANT.parse(response.getUpdated_at())),
                         response.getTitle(),
