@@ -1,7 +1,7 @@
 package backend.academy.scrapper.repositories;
 
-import backend.academy.scrapper.mappers.LinkRowMapper;
 import backend.academy.scrapper.models.Link;
+import backend.academy.scrapper.utility.LinkRowMapper;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

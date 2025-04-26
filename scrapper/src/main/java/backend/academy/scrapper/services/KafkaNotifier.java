@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-@ConditionalOnProperty(name = "message-transport", havingValue = "Kafka")
+@ConditionalOnProperty(name = "app.message-transport", havingValue = "Kafka")
 public class KafkaNotifier implements INotifier {
 
     private static final String UPDATE_TEMPLATE =

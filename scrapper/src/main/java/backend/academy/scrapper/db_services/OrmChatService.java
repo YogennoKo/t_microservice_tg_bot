@@ -5,7 +5,6 @@ import backend.academy.scrapper.repositories.OrmChatRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +22,6 @@ public class OrmChatService implements IChatService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "chatLinks", allEntries = true)
     public void addChat(Long chatId) {
         Chat chat = new Chat();
         chat.setChatId(chatId);
@@ -41,7 +39,6 @@ public class OrmChatService implements IChatService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "chatLinks", allEntries = true)
     public void removeChat(Long chatId) {
         ormChatRepository.deleteById(chatId);
         log.info("Removed chat {}", chatId);

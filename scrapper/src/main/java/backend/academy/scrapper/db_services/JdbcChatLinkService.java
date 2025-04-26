@@ -5,8 +5,6 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
@@ -25,7 +23,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "chatLinks", allEntries = true)
     public void addTracking(Long chatId, Long linkId, List<String> tags, List<String> filters) {
         log.info("Adding tracking for chat {} and link {}", chatId, linkId);
         chatLinkRepository.save(chatId, linkId, tags, filters);
@@ -33,7 +30,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "chatLinks", key = "#chatId")
     public List<Long> getTrackedLinks(Long chatId) {
         log.info("Getting tracked links for chat {}", chatId);
         return chatLinkRepository.findByChat(chatId);
@@ -41,7 +37,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "chatLinks", key = "#linkId")
     public List<Long> getChatIdsByLinkId(Long linkId) {
         log.info("Getting chat IDs for link {}", linkId);
         return chatLinkRepository.findByLink(linkId);
@@ -49,7 +44,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "chatLinks", key = "#chatId + #linkId")
     public List<String> getTags(Long chatId, Long linkId) {
         log.info("Getting tags for chat {} and link {}", chatId, linkId);
         return chatLinkRepository.findTags(chatId, linkId);
@@ -57,7 +51,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "chatLinks", key = "#chatId + #linkId")
     public List<String> getFilters(Long chatId, Long linkId) {
         log.info("Getting filters for chat {} and link {}", chatId, linkId);
         return chatLinkRepository.findFilters(chatId, linkId);
@@ -65,7 +58,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "chatLinks", key = "#chatId")
     public List<String> getAllTags(Long chatId) {
         log.info("Getting all tags for chat {}", chatId);
         return chatLinkRepository.findAllTags(chatId);
@@ -80,7 +72,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "chatLinks", allEntries = true)
     public Mono<Void> deleteAllByLink(Long linkId) {
         chatLinkRepository.deleteByLink(linkId);
         log.info("Deleted all chat links for link {}", linkId);
@@ -89,7 +80,6 @@ public class JdbcChatLinkService implements IChatLinkService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "chatLinks", allEntries = true)
     public boolean removeTracking(Long chatId, Long linkId) {
         log.info("Removing tracking for chat {} and link {}", chatId, linkId);
         return chatLinkRepository.delete(chatId, linkId);

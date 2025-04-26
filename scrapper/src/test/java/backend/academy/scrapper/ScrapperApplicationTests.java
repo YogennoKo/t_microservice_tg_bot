@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 @Import(TestcontainersConfiguration.class)
-@TestPropertySource(properties = "message-transport")
+@TestPropertySource(properties = "app.message-transport")
 class ScrapperApplicationTests {
     @Test
     void contextLoads() {}

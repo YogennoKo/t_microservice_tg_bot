@@ -1,12 +1,13 @@
 package backend.academy.models.models;
 
+import java.io.Serializable;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @AllArgsConstructor
 @Getter
-public final class LinkResponse {
+public final class LinkResponse implements Serializable {
 
     private final Long id;
 

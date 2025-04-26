@@ -15,7 +15,7 @@ import org.springframework.web.client.RestClient;
 
 @Slf4j
 @Service
-@ConditionalOnProperty(name = "message-transport", havingValue = "HTTP")
+@ConditionalOnProperty(name = "app.message-transport", havingValue = "HTTP")
 public class HttpNotifier implements INotifier {
 
     private static final String UPDATE_TEMPLATE =

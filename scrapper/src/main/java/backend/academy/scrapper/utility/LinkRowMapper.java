@@ -1,4 +1,4 @@
-package backend.academy.scrapper.mappers;
+package backend.academy.scrapper.utility;
 
 import backend.academy.scrapper.models.Link;
 import java.sql.ResultSet;

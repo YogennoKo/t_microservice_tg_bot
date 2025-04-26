@@ -1,5 +1,6 @@
 package backend.academy.models.models;
 
+import java.io.Serializable;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -8,7 +9,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 @Setter
-public final class ListLinksResponse {
+public final class ListLinksResponse implements Serializable {
 
     private final List<LinkResponse> links;
     private final int size;

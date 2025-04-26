@@ -17,10 +17,12 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  cache:
+    type: redis
   data:
     redis:
-      port: 6379
       host: localhost
+      port: ${REDIS_PORT:6379}
   kafka:
     bootstrap-servers: ${BOOTSTRAP_SERVERS_KAFKA:localhost:19092,localhost:29092}
     consumer.properties:
