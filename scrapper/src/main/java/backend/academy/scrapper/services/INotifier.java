@@ -6,6 +6,8 @@ import backend.academy.scrapper.models.StackOverflowUpdateInfo;
 public interface INotifier {
     void notify(Long id, Object data, Boolean isBroken);
 
+    void fallback(Long id, Object data, Boolean isBroken, Throwable throwable);
+
     default String getDescription(Object data, String updateTemplate) {
         if (data instanceof GitHubUpdateInfo info) {
             return String.format(

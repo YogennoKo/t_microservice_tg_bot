@@ -4,15 +4,21 @@ import backend.academy.scrapper.models.StackOverflowQuestion;
 import backend.academy.scrapper.models.StackOverflowResponse;
 import backend.academy.scrapper.models.StackOverflowUpdateInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+import io.netty.resolver.DefaultAddressResolverGroup;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 
 @Slf4j
 @Service
@@ -24,11 +30,18 @@ public class StackOverflowClient implements IClients<StackOverflowUpdateInfo> {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public StackOverflowClient(WebClient.Builder webClientBuilder) {
-        this.webClient =
-                webClientBuilder.baseUrl("https://api.stackexchange.com/2.3").build();
+        HttpClient httpClient = HttpClient.create()
+                .resolver(DefaultAddressResolverGroup.INSTANCE)
+                .responseTimeout(Duration.ofSeconds(5));
+        this.webClient = webClientBuilder
+                .clientConnector(new ReactorClientHttpConnector(httpClient))
+                .baseUrl("https://api.stackexchange.com/2.3")
+                .build();
     }
 
     @Override
+    @Retry(name = "defaultRetry")
+    @CircuitBreaker(name = "defaultCircuitBreaker")
     public Mono<StackOverflowUpdateInfo> getLastUpdate(String url) {
         Matcher matcher = STACK_OVERFLOW_PATTERN.matcher(url);
         if (!matcher.matches()) {

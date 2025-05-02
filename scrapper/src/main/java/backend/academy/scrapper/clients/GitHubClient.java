@@ -3,7 +3,10 @@ package backend.academy.scrapper.clients;
 import backend.academy.scrapper.config.ScrapperConfig;
 import backend.academy.scrapper.models.GitHubRepoResponse;
 import backend.academy.scrapper.models.GitHubUpdateInfo;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import io.netty.resolver.DefaultAddressResolverGroup;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Matcher;
@@ -27,7 +30,9 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
 
     public GitHubClient(WebClient.Builder webClientBuilder, ScrapperConfig scrapperConfig) {
         String GITHUB_TOKEN = scrapperConfig.githubToken();
-        HttpClient httpClient = HttpClient.create().resolver(DefaultAddressResolverGroup.INSTANCE);
+        HttpClient httpClient = HttpClient.create()
+                .resolver(DefaultAddressResolverGroup.INSTANCE)
+                .responseTimeout(Duration.ofSeconds(5));
         this.webClient = webClientBuilder
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
                 .baseUrl("https://api.github.com")
@@ -36,6 +41,8 @@ public class GitHubClient implements IClients<GitHubUpdateInfo> {
     }
 
     @Override
+    @Retry(name = "defaultRetry")
+    @CircuitBreaker(name = "defaultCircuitBreaker")
     public Mono<GitHubUpdateInfo> getLastUpdate(String url) {
         Matcher matcher = GITHUB_PATTERN.matcher(url);
         if (!matcher.matches()) {

@@ -2,6 +2,7 @@ package backend.academy.bot.controllers;
 
 import backend.academy.bot.utility.services.IMessageService;
 import backend.academy.models.models.LinkUpdate;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping
+@RateLimiter(name = "defaultLimiter")
 public class UpdateController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UpdateController.class);

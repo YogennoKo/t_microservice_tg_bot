@@ -38,4 +38,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleIllegalStateException(IllegalStateException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErrorResponse(ex.getMessage(), 404));
     }
+
+    @ExceptionHandler(io.github.resilience4j.ratelimiter.RequestNotPermitted.class)
+    public ResponseEntity<ApiErrorResponse> handleRateLimiterException(
+            io.github.resilience4j.ratelimiter.RequestNotPermitted ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new ApiErrorResponse("Превышен лимит запросов (429 Too Many Requests)", 429));
+    }
 }

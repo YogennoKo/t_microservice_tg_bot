@@ -9,6 +9,7 @@ import backend.academy.scrapper.db_services.IChatLinkService;
 import backend.academy.scrapper.db_services.IChatService;
 import backend.academy.scrapper.db_services.ILinkService;
 import backend.academy.scrapper.models.Link;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import java.util.List;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/links")
+@RateLimiter(name = "defaultLimiter")
 public class LinkController {
     private final IChatService chatService;
     private final ILinkService linkService;

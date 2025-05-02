@@ -1,6 +1,7 @@
 package backend.academy.scrapper.controllers;
 
 import backend.academy.scrapper.db_services.IChatService;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @RequestMapping("/tg-chat")
+@RateLimiter(name = "defaultLimiter")
 public class ChatController {
 
     private final IChatService chatService;
